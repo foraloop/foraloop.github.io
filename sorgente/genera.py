@@ -9,7 +9,6 @@ PARTI = json.loads(pathlib.Path(sys.argv[2]).read_text())
 BASE = "https://foraloop.it"
 BOZZA = True            # finché è True le pagine non vengono indicizzate
 ROSSO, ARANCIO = "#A75154", "#FF6C2F"
-SERATA = {"inizio": "2027-01-30T19:30:00+01:00", "giorno": "2027-01-30"}
 EMAIL = "citofono@foraloop.it"
 INSTAGRAM = "https://www.instagram.com/foraloop.mi/"
 
@@ -80,9 +79,8 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True):
 <div class="contenitore testata-riga">
 <a class="testata-logo" href="{r}"><img src="{r}assets/logo-breve.svg" width="616" height="107" alt="Föraloop, pagina principale"></a>
 <nav class="menu" id="menu" aria-label="Principale">
-<a href="{menu_href}serata">La serata</a>
-<a href="{menu_href}come-si-entra">Come si entra</a>
 <a href="{menu_href}chi-siamo">Chi siamo</a>
+<a href="{menu_href}cosa-facciamo">Cosa facciamo</a>
 <a href="{menu_href}partecipa">Entra nel giro</a>
 </nav>
 <a class="bottone bottone-piccolo" href="{menu_href}ordine-del-giorno">Iscriviti</a>
@@ -119,12 +117,12 @@ def piede(r="./"):
 """
 
 MODULO_CORTO = f"""<form class="iscrizione" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
-<label for="email-apertura">La tua email, per l'Ordine del giorno</label>
+<label for="email-apertura">La tua email, per ricevere gli inviti</label>
 <div class="iscrizione-riga">
 <input id="email-apertura" name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required>
 <button class="bottone" type="submit">Iscriviti</button>
 </div>
-<p class="nota">Una mail al mese, più una nella settimana di ogni serata. Ti cancelli con un clic. Come usiamo il tuo indirizzo: <a href="privacy/">privacy</a>.</p>
+<p class="nota">Una mail al mese, più l'invito quando c'è una serata. Ti cancelli con un clic. Come usiamo il tuo indirizzo: <a href="privacy/">privacy</a>.</p>
 <p class="esito" role="status"></p>
 </form>"""
 
@@ -133,79 +131,31 @@ QUARTIERI = ["Barona", "Quarto Oggiaro", "Ortica", "Lambrate", "Giambellino", "B
              "Corvetto", "Chiaravalle", "Gratosoglio", "Baggio"]
 FASCIA = "".join(f"<li>{q}</li>" for q in QUARTIERI)
 
-# ── Home ──
+# ── Home: chi siamo, cosa facciamo, come si entra nel giro ──
+# Le cinque tappe del giro, a 72 gradi l'una dall'altra sull'anello (raggio 140, centro 200,200)
+TAPPE = "\n".join(
+    f'<circle cx="{x}" cy="{y}" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="{x}" y="{y + 6:.1f}">{n}</text>'
+    for n, (x, y) in enumerate([(200.0, 60.0), (333.1, 156.7), (282.3, 313.3), (117.7, 313.3), (66.9, 156.7)], 1))
+
 HOME = testa(
     "Föraloop (foraloop) · Feste e concerti in casa a Milano",
     "Föraloop, anche foraloop, si legge fö-ra-lup: feste e concerti nelle case di Milano, quasi sempre oltre la circonvalla. L'invito arriva con la newsletter.",
     "/", casa=True) + f"""
 <section class="apertura" aria-label="Föraloop">
 <div class="contenitore">
-<div>
 <h1 class="apertura-marchio"><span class="nascosto">Föraloop, produzioni oltre la circonvalla</span>{MARCHIO}</h1>
 <p class="pronuncia">Si dice fö-ra-lup.</p>
-<p class="apertura-titolo">Feste e concerti nelle case di Milano.</p>
-<p class="apertura-testo">Un dj set, un ritornello dal vivo alle 21:59 e gente che non conoscevi, quasi sempre oltre la circonvalla. Si entra anche da soli: l'invito arriva con l'Ordine del giorno, la nostra newsletter.</p>
+<div class="apertura-riga">
+<div>
+<p class="apertura-titolo">Feste, concerti e piccole produzioni nelle case di Milano.</p>
+<p class="apertura-testo">Portiamo musica, parole e immagini dove la città abita: nei salotti e nei cortili, quasi sempre oltre la circonvalla.</p>
+</div>
 {MODULO_CORTO}
 </div>
-<aside class="prossima" data-serata="{SERATA["inizio"]}" data-giorno="{SERATA["giorno"]}" aria-labelledby="prossima-titolo">
-<h2 id="prossima-titolo"><span class="spia-viva" aria-hidden="true"></span>La prossima serata</h2>
-<div class="giorni" aria-hidden="true"><b data-giorni>30</b><span data-giorni-etichetta>gennaio</span></div>
-<h3>Uso abitativo n. 1</h3>
-<p class="prossima-quando">Sabato 30 gennaio, dalle 19:30</p>
-<p>In una casa oltre la circonvalla. Il citofono arriva in privato a chi ha l'invito.</p>
-<p class="prossima-conto" data-conto></p>
-<a class="bottone" href="#ordine-del-giorno">Iscriviti per chiedere l'invito</a>
-<a class="prossima-link" href="#serata">Com'è una serata</a>
-</aside>
 </div>
 </section>
 
-<section class="sezione" id="cose" aria-labelledby="cose-titolo">
-<div class="contenitore">
-<h2 class="titolo" id="cose-titolo">Cos'è Föraloop</h2>
-<p class="attacco">Feste in casa con la musica scelta bene. Il quartiere lo sai da subito, il citofono arriva in privato.</p>
-<ul class="tre">
-<li><h3>Una casa vera</h3><p>Un salotto, un cortile, la scala B. Qui il posto non è una sorpresa: è il punto, e chi apre la porta ha il suo nome nei crediti.</p></li>
-<li><h3>Musica scelta</h3><p>Un dj set e, alle 21:59, un ritornello suonato dal vivo. Poi il volume scende: i vicini sono vicini.</p></li>
-<li><h3>Gente nuova</h3><p>Si entra anche da soli. Chi arriva da fuori sta in primo piano, non in fondo a una lista.</p></li>
-</ul>
-</div>
-</section>
-
-<section class="sezione" id="serata" aria-labelledby="serata-titolo">
-<div class="contenitore due-colonne">
-<div>
-<h2 class="titolo" id="serata-titolo">Com'è una serata</h2>
-<p class="attacco">Uso abitativo è la nostra festa in casa. Circa sei all'anno, ogni volta in una casa diversa.</p>
-</div>
-<div>
-<ol class="programma" aria-label="Uso abitativo n. 1, sabato 30 gennaio">
-<li><time datetime="19:30">19:30</time><p>Si apre la porta. Fuori è buio da due ore: il sole tramonta alle 17:26.</p></li>
-<li><span class="quando">Poi</span><p>Il dj set, e da mangiare la michetta.</p></li>
-<li><time datetime="21:59">21:59</time><p>Il ritornello dal vivo. Poi il volume scende.</p></li>
-<li><span class="quando">Tutta la sera</span><p>Conoscere qualcuno di nuovo.</p></li>
-</ol>
-<div class="pratico">
-<p><strong>Quanto costa.</strong> Lo scriviamo nell'avviso di sabato 9 gennaio, insieme ai posti.</p>
-<p><strong>L'indirizzo.</strong> Arriva in privato giovedì 28 gennaio, a chi ha l'invito.</p>
-</div>
-</div>
-</div>
-</section>
-
-<section class="sezione" id="come-si-entra" aria-labelledby="entra-titolo">
-<div class="contenitore">
-<h2 class="titolo" id="entra-titolo">Come si entra</h2>
-<ol class="linea">
-<li><span class="passo">Prima fermata</span><h3>Ti iscrivi all'Ordine del giorno</h3><p>Una mail al mese con la prossima serata, una fermata e un disco milanese.</p></li>
-<li><span class="passo">Seconda fermata</span><h3>Chiedi l'invito</h3><p>Quando apriamo una serata, nella mail trovi il pulsante. Rispondiamo a tutti.</p></li>
-<li><span class="passo">Fermata prenotata</span><h3>Suoni al citofono</h3><p>Qualche giorno prima ti mandiamo l'indirizzo in privato. Sì, sali.</p></li>
-</ol>
-<a class="bottone" href="#ordine-del-giorno">Iscriviti all'Ordine del giorno</a>
-</div>
-</section>
-
-<div class="fascia" data-fascia role="img" aria-label="Le fermate, i quartieri che raccontiamo: {", ".join(QUARTIERI)}">
+<div class="fascia" data-fascia role="img" aria-label="Quartieri di Milano: {", ".join(QUARTIERI)}">
 <div class="fascia-binario" aria-hidden="true"><ul>{FASCIA}</ul><ul>{FASCIA}</ul></div>
 </div>
 
@@ -216,59 +166,38 @@ HOME = testa(
 <p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
 </div>
 <div>
-<p class="attacco">Föraloop porta feste, concerti e piccole produzioni nelle case e nei cortili di Milano, quasi sempre oltre la circonvalla. Mettiamo insieme chi suona, chi scrive, chi fotografa e chi ha un posto da aprire, e li facciamo lavorare con persone che di solito non incontrano.</p>
+<p class="attacco">Föraloop mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano. Ogni volta in una casa diversa, davanti a un pubblico che ascolta.</p>
 <p>Stiamo con la Milano che torna a casa, accende la luce e invita i vicini. Non con quella in vetrina, delle liste all'ingresso.</p>
 <dl class="valori">
 <div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd></div>
-<div><dt>Aprire</dt><dd>Si entra da fuori. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
+<div><dt>Aprire</dt><dd>Si entra anche da fuori, e anche da soli. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
 <div><dt>Fare</dt><dd>Diciamo cosa, dove, quando e quanto costa. Poi lo facciamo bene.</dd></div>
 </dl>
 </div>
 </div>
 </section>
 
-<section class="sezione" id="giro" aria-labelledby="giro-titolo">
+<section class="sezione" id="cosa-facciamo" aria-labelledby="cosa-titolo">
 <div class="contenitore due-colonne">
 <div class="giro" aria-hidden="true">
 <svg viewBox="0 0 400 400">
 <circle cx="200" cy="200" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
 <g font-family="Geist Mono, monospace" font-weight="500" font-size="18" text-anchor="middle" fill="#2340A8">
-<circle cx="200" cy="60" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="200" y="66">1</text>
-<circle cx="340" cy="200" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="340" y="206">2</text>
-<circle cx="200" cy="340" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="200" y="346">3</text>
-<circle cx="60" cy="200" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="60" y="206">4</text>
+{TAPPE}
 </g>
 </svg>
 <div class="giro-spia"></div>
 </div>
 <div>
-<h2 class="titolo" id="giro-titolo">Cosa vogliamo fare</h2>
-<p class="attacco">Quattro attività che si passano le persone. Chi viene a una festa può finire in un laboratorio, chi suona in un laboratorio può firmare la prossima produzione, e tutto resta nell'archivio.</p>
+<h2 class="titolo" id="cosa-titolo">Cosa facciamo</h2>
+<p class="attacco">Cinque modi di aprire una porta, che si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
 <ol class="attivita">
-<li><h3>Uso abitativo</h3><p class="stato stato-adesso">Adesso: la prima è il 30 gennaio</p><p>Le feste in casa: un dj set, un ritornello dal vivo alle 21:59 e i crediti per tutti, anche per chi apre la porta.</p></li>
-<li><h3>Cambio lato</h3><p class="stato">In preparazione</p><p>Un laboratorio per chi comincia. Un dj e una voce lavorano a coppie con chi non ha ancora un portfolio: alla fine, due minuti di musica fatti insieme.</p></li>
-<li><h3>Parete d'ascolto</h3><p class="stato">In preparazione</p><p>Una fotografa e un musicista raccontano lo stesso posto di Milano. Tre immagini e una traccia originale tornano nel quartiere, con chi ci abita.</p></li>
-<li><h3>Archivio delle stanze</h3><p class="stato">In preparazione</p><p>Appunti, foto, registrazioni autorizzate e crediti di ogni serata, per ritrovare chi hai sentito e proporgli qualcosa.</p></li>
+<li><h3>Uso abitativo</h3><p>Feste e concerti in casa: musica dal vivo, dischi scelti e gente nuova, ogni volta in un quartiere diverso.</p></li>
+<li><h3>Varie ed eventuali</h3><p>Piccoli spettacoli da camera, fatti per un salotto e per chi lo abita.</p></li>
+<li><h3>Cambio lato</h3><p>Laboratori per chi comincia: si lavora in coppia con chi ha più esperienza, e si entra anche senza portfolio.</p></li>
+<li><h3>Parete d'ascolto</h3><p>Progetti di quartiere: artisti di discipline diverse raccontano lo stesso luogo di Milano, e il lavoro torna a chi ci abita.</p></li>
+<li><h3>Archivio delle stanze</h3><p>Appunti, fotografie, registrazioni e crediti di ogni produzione, per ritrovare chi hai visto e proporgli qualcosa.</p></li>
 </ol>
-<p class="poi">Poi verrà Varie ed eventuali, una pièce da camera. Partirà quando ci saranno soci e fondi per pagare tutti: da noi nessuna produzione parte senza il compenso coperto.</p>
-</div>
-</div>
-</section>
-
-<section class="sezione" id="regole" aria-labelledby="regole-titolo">
-<div class="contenitore">
-<div class="avviso">
-<div class="avviso-testa"><h2 id="regole-titolo">Regole di casa</h2><p>Avviso ai condòmini</p></div>
-<ol class="articoli">
-<li><b>Art. 1</b><p>Si entra anche da soli.</p></li>
-<li><b>Art. 2</b><p>L'invito si chiede, non si compra, e lo può chiedere chiunque.</p></li>
-<li><b>Art. 3</b><p>L'indirizzo arriva in privato a chi ha l'invito. In pubblico diciamo il quartiere, mai la via.</p></li>
-<li><b>Art. 4</b><p>Alle 21:59 il volume scende.</p></li>
-<li><b>Art. 5</b><p>Chi non vuole essere ripreso prende il bollino blu alla porta. Se compari in una foto che non ti piace, la togliamo entro un giorno.</p></li>
-<li><b>Art. 6</b><p>Ogni serata ha i suoi crediti: chi suona, chi fotografa, chi apre casa.</p></li>
-<li><b>Art. 7</b><p>Nessuna produzione parte senza il compenso coperto per chi ci lavora.</p></li>
-</ol>
-<p class="avviso-firma">I vicini li avvisiamo noi, prima. È gradita la presenza dei residenti.<br>La portineria di Föraloop</p>
 </div>
 </div>
 </section>
@@ -276,23 +205,11 @@ HOME = testa(
 <section class="sezione" id="partecipa" aria-labelledby="partecipa-titolo">
 <div class="contenitore">
 <h2 class="titolo" id="partecipa-titolo">Entra nel giro</h2>
-<p class="attacco">Per ora basta una mail. A febbraio arriva il modulo.</p>
+<p class="attacco">Si entra da più porte.</p>
 <ul class="porte">
-<li><h3>Suona da noi</h3><p>Una data, un pubblico che ascolta e il tuo nome nei crediti. Ti mettiamo in coppia con qualcuno fuori dal tuo giro: con chi vorresti lavorare?</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Suono%20da%20voi">Mandaci due righe e un link</a></li>
-<li><h3>Apri casa</h3><p>Hai un salotto grande o un cortile? Al resto pensiamo noi: l'avviso ai vicini, le regole della serata, le pulizie del giorno dopo.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a></li>
-<li><h3>Diventa socio</h3><p>Cerchiamo i primi soci. Chi entra adesso decide con noi le prossime produzioni, e alla porta ha La chiave, la tessera di Föraloop.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Diventare%20socio">Chiedi come si diventa soci</a></li>
-</ul>
-</div>
-</section>
-
-<section class="sezione" id="fermate" aria-labelledby="fermate-titolo">
-<div class="contenitore">
-<h2 class="titolo" id="fermate-titolo">Le fermate</h2>
-<p class="attacco">Le cose piccole di Milano, raccontate da chi ci abita. Una fermata ogni due settimane, da gennaio.</p>
-<ul class="fermate">
-<li><p class="quando">Gennaio</p><h3>La spia della 90-91</h3><p>Il filobus che fa il giro della città tutte le notti, e perché il nostro segno è una spia.</p></li>
-<li><p class="quando">Gennaio</p><h3>Il citofono che non suona più</h3><p>L'orecchio di bronzo di Adolfo Wildt in via Serbelloni 10, patrono del nostro citofono.</p></li>
-<li><p class="quando">Marzo</p><h3>«A ufo» non viene dal Duomo</h3><p>Il timbro AUF sui marmi, e perché per Treccani è un'etimologia popolare.</p></li>
+<li><h3>Vieni</h3><p>Gli inviti arrivano con l'Ordine del giorno, la nostra mail. Si può venire anche da soli.</p><a class="bottone bottone-vuoto" href="#ordine-del-giorno">Iscriviti all'Ordine del giorno</a></li>
+<li><h3>Proponiti</h3><p>Suoni, reciti, scrivi o fotografi? Ti mettiamo in coppia con qualcuno fuori dal tuo giro, davanti a un pubblico che ascolta.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Mi%20propongo">Mandaci due righe e un link</a></li>
+<li><h3>Apri casa</h3><p>Hai un salotto o un cortile? Al resto pensiamo noi: l'avviso ai vicini, le regole della serata, le pulizie del giorno dopo.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a></li>
 </ul>
 </div>
 </section>
@@ -301,8 +218,8 @@ HOME = testa(
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="odg-titolo">Ordine del giorno</h2>
-<p class="attacco">La newsletter da cui arriva l'invito. Dentro trovi l'avviso della prossima serata, una fermata, un disco milanese e chi c'era.</p>
-<p class="nota">Una mail al mese, più una nella settimana di ogni serata. Ti cancelli con un clic. Come usiamo i tuoi dati: <a href="privacy/">privacy</a>.</p>
+<p class="attacco">La nostra mail: gli inviti, le novità e una cosa piccola di Milano.</p>
+<p class="nota">Una al mese, più l'invito quando c'è una serata. Ti cancelli con un clic. Come usiamo i tuoi dati: <a href="privacy/">privacy</a>.</p>
 </div>
 <!-- Quando Brevo è pronto, qui va il suo modulo con gli stessi tre campi e la doppia conferma -->
 <form class="modulo" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
@@ -317,7 +234,7 @@ HOME = testa(
 <option>In un altro modo</option>
 </select></div>
 <button class="bottone" type="submit">Iscriviti</button>
-<p class="nota">Fino a gennaio il pulsante apre una mail già scritta a {EMAIL}: inviala e ti aggiungiamo noi.</p>
+<p class="nota">Il pulsante apre una mail già scritta a {EMAIL}: inviala e ti aggiungiamo noi.</p>
 <p class="esito" role="status"></p>
 </form>
 </div>
@@ -327,17 +244,17 @@ HOME = testa(
 # ── Citofono: il link in bio ──
 CITOFONO = testa(
     "Citofono · Föraloop",
-    "I link di Föraloop: l'Ordine del giorno, la prossima serata, Instagram e come scriverci.",
+    "I link di Föraloop: l'Ordine del giorno, chi siamo, cosa facciamo, Instagram e come scriverci.",
     "/citofono/", r="../", indicizza=False) + f"""
 <section class="pagina">
 <div class="contenitore articolo">
 <p class="sali">Sì, sali.</p>
-<p class="citofono-serata" data-serata="{SERATA["inizio"]}" data-giorno="{SERATA["giorno"]}"><span class="spia-viva" aria-hidden="true"></span><span>Uso abitativo n. 1, sabato 30 gennaio. <span data-conto></span></span></p>
+<p class="citofono-serata"><span class="spia-viva" aria-hidden="true"></span><span>Feste, concerti e piccole produzioni nelle case di Milano.</span></p>
 <ul class="citofono-lista">
 <li><a class="primo" href="../#ordine-del-giorno">Iscriviti all'Ordine del giorno</a></li>
-<li><a href="../#serata">Com'è una serata</a></li>
 <li><a href="../#chi-siamo">Chi siamo</a></li>
-<li><a href="mailto:{EMAIL}?subject=Suono%20o%20apro%20casa">Suoni o hai un salotto? Scrivici</a></li>
+<li><a href="../#cosa-facciamo">Cosa facciamo</a></li>
+<li><a href="mailto:{EMAIL}?subject=Mi%20propongo">Vuoi proporti o aprire casa? Scrivici</a></li>
 <li><a href="{INSTAGRAM}">Instagram</a></li>
 </ul>
 </div>
