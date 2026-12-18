@@ -48,15 +48,14 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
 .sezione-blu .bottone{background:var(--burro);border-color:var(--burro);color:var(--blu)}
 .sezione-blu .bottone:hover{background:var(--blu);color:var(--burro)}
 
-/* ── Testata ── */
+/* ── Testata: il logo e le pagine, su tutte le pagine ── */
 .testata{position:sticky;top:0;z-index:30;background:var(--burro);border-bottom:2px solid transparent;transition:border-color .3s}
 .testata.is-giu,.testata--fissa{border-bottom-color:var(--blu)}
 .testata-riga{display:flex;align-items:center;gap:20px;height:var(--testata)}
-.testata-logo{display:block;flex:none;width:136px;transition:opacity .3s,visibility .3s}
-.js .testata--casa:not(.is-giu) .testata-logo{opacity:0;visibility:hidden}
+.testata-logo{display:block;flex:none;width:136px}
 .menu{margin-left:auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,32px);font:500 15px/1 var(--mono)}
 .menu a{text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
-.menu a:hover{border-bottom-color:currentColor}
+.menu a:hover,.menu a[aria-current="page"]{border-bottom-color:currentColor}
 .menu-apri{display:none;min-height:40px;padding:8px 14px;border:2px solid var(--blu);background:transparent;color:var(--blu);font:500 15px/1 var(--mono);cursor:pointer}
 
 @media (max-width:880px){
@@ -65,67 +64,40 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
   .menu{position:fixed;left:0;right:0;top:var(--testata);bottom:0;margin:0;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--margine) 40px;background:var(--burro);border-top:2px solid var(--blu);font-size:26px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .25s,transform .25s,visibility .25s;overflow-y:auto}
   .menu.is-aperto{opacity:1;visibility:visible;transform:none}
   .menu a{padding:20px 0;border-bottom:2px solid var(--blu)}
-  .menu a:hover{border-bottom-color:var(--blu)}
+  .menu a:hover,.menu a[aria-current="page"]{border-bottom-color:var(--blu)}
+  .menu a[aria-current="page"]{color:var(--rosso)}
   body.menu-aperto{overflow:hidden}
 }
 
-/* ── Apertura: il marchio a sinistra, la prossima serata a destra ── */
-.apertura{padding-block:clamp(24px,5vw,72px) clamp(56px,8vw,112px)}
-.apertura-riga{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:clamp(32px,6vw,96px);align-items:end;margin-top:clamp(36px,6vw,72px)}
+/* ── Apertura: il marchio grande e una riga su chi siamo; la fascia chiude la prima schermata ── */
+.apertura{--fascia:calc(2 * clamp(22px,3vw,34px) + clamp(26px,3.2vw,40px) + 4px);display:flex;flex-direction:column;min-height:calc(100svh - var(--testata) - var(--fascia));padding-block:clamp(24px,4vw,56px)}
+.apertura>.contenitore{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(40px,7vw,88px)}
 .apertura-marchio{margin:0}
 .marchio{width:100%;max-width:1000px;height:auto;overflow:visible}
 .pronuncia{margin:14px 0 0;font:400 14px/1.4 var(--mono)}
-.apertura-titolo{margin:0 0 18px;font:500 clamp(34px,4.3vw,54px)/1.06 var(--mono);letter-spacing:-.03em;text-wrap:balance}
-.apertura-testo{font-size:clamp(18px,1.6vw,20px);line-height:1.55;max-width:33rem;margin-bottom:0}
+.apertura-riga{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,5vw,80px);align-items:end}
+.apertura-titolo{margin:0;font:500 clamp(34px,4.3vw,54px)/1.06 var(--mono);letter-spacing:-.03em;text-wrap:balance}
+.apertura-testo{margin:0;font-size:clamp(18px,1.6vw,20px);line-height:1.55;max-width:33rem}
+@media (max-width:900px){.apertura-riga{grid-template-columns:1fr;align-items:start}}
 
 /* Il marchio si accende: l'anello si chiude, poi la spia si prenota */
 .marchio-spia{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference){
   .marchio-tratto{stroke-dasharray:100;animation:chiudi 1.1s .15s cubic-bezier(.65,0,.25,1) both}
   .marchio-spia{animation:prenota .45s 1.2s cubic-bezier(.3,1.6,.5,1) both}
-  .oggi .marchio-spia,.oggi .spia-viva{animation:pulsa 1.6s ease-in-out infinite}
 }
 @keyframes chiudi{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @keyframes prenota{from{transform:scale(0)}to{transform:scale(1)}}
-@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* Iscrizione */
-.iscrizione{max-width:33rem}
-.iscrizione label,.campo label{display:block;margin-bottom:8px;font:500 14px/1.3 var(--mono)}
-.iscrizione-riga{display:flex;gap:0}
-.iscrizione input{flex:1;min-width:0}
+/* ── Moduli ── */
+.campo label{display:block;margin-bottom:8px;font:500 14px/1.3 var(--mono)}
 input,select{width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--blu);border-radius:0;background:transparent;color:var(--blu);font:400 17px/1.3 var(--serif);appearance:none}
-.iscrizione-riga input{border-right:0}
 select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:44px}
 input::placeholder{color:var(--blu);opacity:.55}
 .nota{margin:12px 0 0;font:400 13px/1.5 var(--mono)}
 .esito:empty{display:none}
 .esito{margin-top:10px;font:500 14px/1.4 var(--mono)}
-
-/* La prossima serata, in alto a destra come la data dell'avviso */
-.prossima{border:2px solid var(--blu);padding:24px;position:relative}
-.prossima h2{font-size:15px;letter-spacing:0;display:flex;align-items:center;gap:10px;margin-bottom:20px}
 .spia-viva{width:12px;height:12px;border-radius:50%;background:var(--arancio);flex:none}
-.giorni{width:clamp(132px,12vw,164px);aspect-ratio:1;border-radius:50%;background:var(--arancio);color:var(--blu);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:22px}
-.giorni b{font:500 clamp(48px,4.6vw,64px)/1 var(--mono);letter-spacing:-.04em}
-.giorni span{font:500 14px/1.2 var(--mono);margin-top:4px}
-.prossima h3{font-size:clamp(24px,2.2vw,28px);line-height:1.1;color:var(--rosso);margin-bottom:8px}
-.prossima-quando{font:500 18px/1.35 var(--mono);margin-bottom:12px}
-.prossima-conto{font:400 14px/1.4 var(--mono);margin-bottom:20px;font-variant-numeric:tabular-nums}
-.prossima .bottone{width:100%}
-.prossima-link{display:inline-block;margin-top:14px;font:500 14px/1.3 var(--mono)}
-
-@media (max-width:900px){
-  .apertura-riga{grid-template-columns:1fr;align-items:start}
-  .prossima{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center}
-  .prossima>*{grid-column:1/-1}
-  .prossima .giorni{grid-column:1;grid-row:span 2;margin:0 0 18px;width:112px}
-  .prossima h3,.prossima .prossima-quando{grid-column:2;margin-bottom:6px}
-  .prossima h3{font-size:22px}
-  .prossima .prossima-quando{font-size:16px}
-  .prossima .prossima-quando{align-self:start}
-  .prossima .giorni b{font-size:42px}
-}
 
 /* ── Sezioni ── */
 .sezione{padding-block:clamp(56px,7vw,104px)}
@@ -134,25 +106,94 @@ input::placeholder{color:var(--blu);opacity:.55}
 .attacco{font-size:clamp(19px,1.7vw,22px);line-height:1.5;max-width:36rem}
 .due-colonne{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
 @media (max-width:860px){.due-colonne{grid-template-columns:1fr}}
+.avanti{margin:32px 0 0}
 
-/* Cos'è: tre fatti, non tre schede */
-.tre{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px)}
-.tre li{border-top:2px solid var(--blu);padding-top:20px}
-.tre h3{font-size:21px;line-height:1.2;margin-bottom:10px}
-.tre p{margin:0}
-@media (max-width:760px){.tre{grid-template-columns:1fr}}
+/* La fascia dei quartieri: un omaggio alla segnaletica della linea 1, che scorre con la pagina */
+.fascia{background:var(--rosso);color:var(--burro);overflow:hidden;padding-block:clamp(22px,3vw,34px);border-block:2px solid var(--rosso)}
+.fascia-binario{display:flex;width:max-content;transform:translate3d(var(--sposta,-6%),0,0);will-change:transform}
+.fascia ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
+.fascia li{display:flex;align-items:center;font:500 clamp(26px,3.2vw,40px)/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.fascia li::after{content:"";width:.42em;height:.42em;margin-inline:.8em;border:.11em solid var(--burro);border-radius:50%}
 
-/* Com'è una serata: l'ordine del giorno della sera */
-.programma{list-style:none;margin:0;padding:0}
-.programma li{display:grid;grid-template-columns:9rem 1fr;gap:16px;padding:18px 0;border-bottom:2px solid var(--blu)}
-.programma li:first-child{border-top:2px solid var(--blu)}
-.programma time,.programma .quando{font:500 18px/1.5 var(--mono);font-variant-numeric:tabular-nums}
-.programma p{margin:0}
-.pratico{margin-top:28px;display:grid;gap:10px}
-.pratico p{margin:0}
-.pratico strong{font:500 15px/1.5 var(--mono)}
+/* Chi siamo, in home */
+.dichiarazione{font:500 clamp(30px,3.6vw,46px)/1.1 var(--mono);letter-spacing:-.03em;color:var(--rosso);max-width:13ch;margin:0}
+.valori{margin:36px 0 0;display:grid;gap:0}
+.valori div{display:grid;grid-template-columns:7rem 1fr;gap:16px;padding:18px 0;border-top:2px solid var(--blu)}
+.valori dt{font:500 18px/1.5 var(--mono)}
+.valori dd{margin:0}
+@media (max-width:520px){.valori div{grid-template-columns:1fr;gap:4px}}
 
-/* Come si entra: tre fermate su una linea */
+/* Ordine del giorno: la pagina blu */
+.sezione-blu{background:var(--blu);color:var(--burro)}
+.sezione-blu .titolo{display:flex;align-items:center;gap:16px}
+.sezione-blu .titolo::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--arancio);flex:none}
+.sezione-blu input,.sezione-blu select{border-color:var(--burro);color:var(--burro)}
+.sezione-blu input::placeholder{color:var(--burro)}
+.sezione-blu option{color:var(--blu);background:var(--burro)}
+.modulo{display:grid;gap:18px;max-width:34rem}
+.modulo .bottone{justify-self:start}
+
+/* ── Pagine di sezione: un titolo grande, poi il racconto ── */
+.testa-pagina{padding-block:clamp(48px,8vw,120px) clamp(40px,6vw,88px)}
+.testa-titolo{font-size:clamp(48px,8vw,112px);line-height:.98;letter-spacing:-.045em;color:var(--rosso);margin-bottom:clamp(24px,3vw,40px)}
+.testa-attacco{font-size:clamp(20px,2vw,26px);line-height:1.45;max-width:40rem;margin:0}
+.testa-pagina .due-colonne{align-items:end}
+.testa-pagina+.sezione,.testa-pagina+.percorso{border-top:2px solid var(--blu)}
+.chiusura{border-top:2px solid var(--blu);padding-block:clamp(48px,6vw,88px)}
+.chiusura .contenitore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
+.chiusura p{margin:0;font:500 clamp(24px,2.8vw,34px)/1.2 var(--mono);letter-spacing:-.02em;max-width:26ch}
+
+/* Chi siamo, per esteso */
+.promessa{font:500 clamp(26px,3vw,40px)/1.2 var(--mono);letter-spacing:-.025em;margin:0 0 28px;max-width:30ch}
+.segno-grande{width:clamp(120px,14vw,190px);margin-top:clamp(24px,4vw,48px)}
+.anelli{width:min(100%,420px);margin-top:clamp(24px,4vw,48px)}
+.cerchie,.verbi{margin:28px 0 0}
+.cerchie div{display:grid;grid-template-columns:11rem 1fr;gap:6px 20px;padding:16px 0;border-top:2px solid var(--blu)}
+.verbi{margin-top:0}
+.verbi div{display:grid;grid-template-columns:7rem minmax(0,1fr) minmax(0,1fr);gap:6px 28px;padding:20px 0;border-top:2px solid var(--blu)}
+.cerchie dt,.verbi dt{font:500 17px/1.5 var(--mono)}
+.cerchie dd,.verbi dd{margin:0}
+.verbi .come b{font:500 14px/1.6 var(--mono);margin-right:4px}
+.dopo-elenco{margin-top:24px}
+@media (max-width:700px){.cerchie div,.verbi div{grid-template-columns:1fr}}
+
+/* Cosa facciamo: l'anello resta fermo, la spia gira e si ferma sulla tappa che stai leggendo */
+.percorso-griglia{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.percorso-giro{position:sticky;top:calc(var(--testata) + 6vh);display:grid;justify-items:center;gap:18px;padding-block:clamp(32px,5vw,64px)}
+.percorso-giro svg{width:min(100%,440px);height:auto;overflow:visible}
+.percorso-spia{transform-box:view-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){.percorso-spia{transition:transform .35s cubic-bezier(.3,.7,.3,1)}}
+.percorso-numeri text{transition:fill .2s}
+.percorso-numeri .is-attivo{fill:var(--rosso)}
+.percorso-nome{margin:0;min-height:1.3em;font:500 18px/1.3 var(--mono);text-align:center}
+.percorso-tappe{list-style:none;margin:0;padding:0}
+.tappa{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,80px)}
+.tappa+.tappa{border-top:2px solid var(--blu)}
+.tappa-numero{width:2.75rem;height:2.75rem;margin:0 0 20px;border-radius:50%;border:2px solid var(--blu);display:flex;align-items:center;justify-content:center;font:500 17px/1 var(--mono);transition:background-color .2s,color .2s}
+.tappa.is-attiva .tappa-numero{background:var(--blu);color:var(--burro)}
+.tappa h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;color:var(--rosso);margin-bottom:14px}
+.tappa-attacco{font-size:clamp(19px,1.7vw,22px);line-height:1.5;max-width:34rem}
+.tappa-dettagli{margin:12px 0 0;max-width:36rem}
+.tappa-dettagli div{display:grid;grid-template-columns:9.5rem 1fr;gap:4px 18px;padding:14px 0;border-top:1px solid var(--blu)}
+.tappa-dettagli dt{font:500 15px/1.65 var(--mono)}
+.tappa-dettagli dd{margin:0}
+@media (max-width:860px){
+  .percorso-griglia{grid-template-columns:1fr;gap:0}
+  .percorso-giro{top:var(--testata);z-index:5;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:18px;margin-inline:calc(var(--margine) * -1);padding:12px var(--margine);background:var(--burro);border-bottom:2px solid var(--blu)}
+  .percorso-giro svg{width:112px}
+  .percorso-nome{text-align:left;font-size:19px}
+  .tappa{min-height:64vh}
+  .tappa-dettagli div{grid-template-columns:1fr;gap:2px}
+}
+
+/* Entra nel giro: tre porte */
+.porta .linea{margin-top:0}
+.elenco{list-style:none;margin:0 0 28px;padding:0;max-width:36rem}
+.elenco li{position:relative;padding:12px 0 12px 30px;border-top:1px solid var(--blu)}
+.elenco li:last-child{border-bottom:1px solid var(--blu)}
+.elenco li::before{content:"";position:absolute;left:0;top:1.05em;width:12px;height:12px;border:2px solid var(--blu);border-radius:50%}
+
+/* Tre fermate su una linea, l'ultima prenotata */
 .linea{--spazio:clamp(24px,4vw,48px);list-style:none;margin:clamp(40px,5vw,64px) 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spazio)}
 .linea li{position:relative;padding-top:48px}
 .linea li:not(:last-child)::after{content:"";position:absolute;left:24px;right:calc(var(--spazio) * -1);top:11px;height:2px;background:var(--blu)}
@@ -167,97 +208,23 @@ input::placeholder{color:var(--blu);opacity:.55}
   .linea li:not(:last-child)::after{left:11px;right:auto;top:24px;bottom:calc(var(--spazio) * -1);width:2px;height:auto}
 }
 
-/* La fascia delle fermate: un omaggio alla segnaletica della linea 1, che scorre con la pagina */
-.fascia{background:var(--rosso);color:var(--burro);overflow:hidden;padding-block:clamp(22px,3vw,34px);border-block:2px solid var(--rosso)}
-.fascia-binario{display:flex;width:max-content;transform:translate3d(var(--sposta,-6%),0,0);will-change:transform}
-.fascia ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
-.fascia li{display:flex;align-items:center;font:500 clamp(26px,3.2vw,40px)/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
-.fascia li::after{content:"";width:.42em;height:.42em;margin-inline:.8em;border:.11em solid var(--burro);border-radius:50%}
-
-/* Chi siamo */
-.dichiarazione{font:500 clamp(30px,3.6vw,46px)/1.1 var(--mono);letter-spacing:-.03em;color:var(--rosso);max-width:13ch}
-.valori{margin:36px 0 0;display:grid;gap:0}
-.valori div{display:grid;grid-template-columns:7rem 1fr;gap:16px;padding:18px 0;border-top:2px solid var(--blu)}
-.valori dt{font:500 18px/1.5 var(--mono)}
-.valori dd{margin:0}
-@media (max-width:520px){.valori div{grid-template-columns:1fr;gap:4px}}
-
-/* Cosa vogliamo fare: il giro */
-.giro{position:relative;width:min(100%,440px);aspect-ratio:1;margin-inline:auto}
-@media (min-width:861px){.giro{position:sticky;top:calc(var(--testata) + 40px)}}
-@media (max-width:860px){.giro{width:min(100%,280px)}}
-.giro svg{width:100%;height:100%}
-.giro-spia{position:absolute;inset:0;transform:rotate(38deg)}
-.giro-spia::before{content:"";position:absolute;left:50%;top:.9%;width:8%;aspect-ratio:1;margin-left:-4%;border-radius:50%;background:var(--arancio)}
-@media (prefers-reduced-motion:no-preference){.giro-spia{animation:gira 18s linear infinite}}
-@keyframes gira{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.attivita{list-style:none;margin:28px 0 0;padding:0;counter-reset:attivita}
-.attivita li{display:grid;grid-template-columns:2.5rem 1fr;gap:4px 16px;padding:20px 0;border-top:2px solid var(--blu);counter-increment:attivita}
-.attivita li::before{content:counter(attivita);grid-row:span 3;width:2.5rem;height:2.5rem;border-radius:50%;border:2px solid var(--blu);display:flex;align-items:center;justify-content:center;font:500 16px/1 var(--mono)}
-.attivita h3{font-size:21px;line-height:1.2}
-.attivita .stato{font:400 13px/1.4 var(--mono);margin:0}
-.attivita .stato-adesso::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--arancio);vertical-align:1px}
-.attivita p{margin:0}
-.poi{margin-top:24px;font-style:italic;max-width:34rem}
-
-/* Regole di casa: l'avviso */
-.avviso{max-width:56rem;border:2px solid var(--blu);padding:clamp(24px,4vw,48px)}
-.avviso-testa{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-bottom:18px;margin-bottom:8px;border-bottom:2px solid var(--blu)}
-.avviso-testa h2{font-size:clamp(26px,3vw,34px);color:var(--rosso)}
-.avviso-testa p{margin:0;font:500 15px/1.6 var(--mono)}
-.articoli{list-style:none;margin:0;padding:0}
-.articoli li{display:grid;grid-template-columns:5rem 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--blu)}
-.articoli li:last-child{border-bottom:0}
-.articoli b{font:500 16px/1.6 var(--mono)}
-.articoli p{margin:0}
-.avviso-firma{margin:20px 0 0;padding-top:18px;border-top:2px solid var(--blu);font:400 14px/1.6 var(--mono)}
-
-/* Entra nel giro */
-.porte{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px)}
-.porte li{display:flex;flex-direction:column;border:2px solid var(--blu);padding:24px}
-.porte h3{font-size:24px;line-height:1.15;color:var(--rosso);margin-bottom:12px}
-.porte p{flex:1}
-.porte .bottone{align-self:flex-start}
-@media (max-width:900px){.porte{grid-template-columns:1fr}}
-
-/* Le fermate */
-.fermate{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px)}
-.fermate li{border-top:2px solid var(--blu);padding-top:18px}
-.fermate .quando{font:400 13px/1.4 var(--mono);margin-bottom:8px}
-.fermate h3{font-size:20px;line-height:1.25;margin-bottom:8px}
-@media (max-width:760px){
-  .fermate{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--margine);gap:20px;margin-inline:calc(var(--margine)*-1);padding-inline:var(--margine);scrollbar-width:none}
-  .fermate::-webkit-scrollbar{display:none}
-  .fermate li{flex:0 0 78%;scroll-snap-align:start}
-}
-
-/* Ordine del giorno: la pagina blu */
-.sezione-blu{background:var(--blu);color:var(--burro)}
-.sezione-blu+.piede{border-top:0}
-.sezione-blu .titolo{display:flex;align-items:center;gap:16px}
-.sezione-blu .titolo::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--arancio);flex:none}
-.sezione-blu input,.sezione-blu select{border-color:var(--burro);color:var(--burro)}
-.sezione-blu input::placeholder{color:var(--burro)}
-.sezione-blu option{color:var(--blu);background:var(--burro)}
-.modulo{display:grid;gap:18px;max-width:34rem}
-.modulo .bottone{justify-self:start}
-
 /* ── Piè di pagina: in fondo, l'ora del tramonto ── */
 .piede{border-top:2px solid var(--blu);padding-block:48px 40px}
-.piede-griglia{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)) auto;gap:32px;align-items:start}
+.sezione-blu+.piede{border-top:0}
+.piede-griglia{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:32px;align-items:start}
 .piede-logo{width:180px}
 .piede p{margin:0 0 6px;font:400 14px/1.6 var(--mono)}
 .piede ul{list-style:none;margin:0;padding:0;font:400 14px/1.9 var(--mono)}
 .piede-segno{width:56px;align-self:end}
 .tramonto{margin-top:36px!important;padding-top:16px;border-top:2px solid var(--blu)}
 .tramonto:empty{display:none}
-@media (max-width:760px){
+@media (max-width:860px){
   .piede-griglia{grid-template-columns:1fr 1fr}
   .piede-griglia>div:first-child{grid-column:1/-1}
   .piede-segno{grid-column:2;justify-self:end}
 }
 
-/* ── Pagine interne ── */
+/* ── Pagine di servizio ── */
 .pagina{padding-block:clamp(40px,6vw,88px)}
 .articolo{max-width:42rem}
 .articolo h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;color:var(--rosso);margin-bottom:12px}

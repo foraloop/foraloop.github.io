@@ -115,6 +115,41 @@
     addEventListener('scroll', () => { if (visibile && !attesa) { attesa = true; requestAnimationFrame(muovi); } }, { passive: true });
   }
 
+  // ── Cosa facciamo: la spia gira sull'anello e si ferma sulla tappa che stai leggendo ──
+  const percorso = d.querySelector('[data-percorso]');
+  if (percorso) {
+    const spia = percorso.querySelector('.percorso-spia');
+    const nome = percorso.querySelector('.percorso-nome');
+    const tappe = [...percorso.querySelectorAll('.tappa')];
+    const numeri = [...percorso.querySelectorAll('.percorso-numeri text')];
+    const passo = 360 / tappe.length;
+    let attiva = -1, attesa = false;
+    const segui = () => {
+      attesa = false;
+      const fuoco = innerHeight / 2;
+      const centri = tappe.map((t) => { const b = t.getBoundingClientRect(); return b.top + b.height / 2; });
+      const ultima = centri.length - 1;
+      let pos = 0;
+      if (fuoco >= centri[ultima]) pos = ultima;
+      else if (fuoco > centri[0]) {
+        const i = centri.findIndex((c, k) => k < ultima && fuoco >= c && fuoco < centri[k + 1]);
+        pos = i + (fuoco - centri[i]) / (centri[i + 1] - centri[i]);
+      }
+      if (fermo) pos = Math.round(pos);
+      spia.style.transform = `rotate(${(pos * passo).toFixed(2)}deg)`;
+      const ora = Math.round(pos);
+      if (ora !== attiva) {
+        attiva = ora;
+        tappe.forEach((t, k) => t.classList.toggle('is-attiva', k === ora));
+        numeri.forEach((n, k) => n.classList.toggle('is-attivo', k === ora));
+        if (nome) nome.textContent = tappe[ora].querySelector('h2').textContent;
+      }
+    };
+    addEventListener('scroll', () => { if (!attesa) { attesa = true; requestAnimationFrame(segui); } }, { passive: true });
+    addEventListener('resize', segui);
+    segui();
+  }
+
   // ── Iscrizione all'Ordine del giorno ──
   // Finché il modulo di Brevo non è attivo, il pulsante apre una mail già scritta.
   d.querySelectorAll('form[data-iscrizione]').forEach((modulo) => {
