@@ -21,7 +21,7 @@
 <meta property="og:locale" content="it_IT">
 <meta name="theme-color" content="#F4E8C1">
 </head>
-<body>
+<body class="interna con-fogli">
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 <header class="testata testata--fissa">
 <div class="contenitore testata-riga">
@@ -31,20 +31,21 @@
 <a href="../cosa-facciamo/">Cosa facciamo</a>
 <a href="../entra-nel-giro/" aria-current="page">Entra nel giro</a>
 </nav>
-<a class="bottone bottone-piccolo" href="../#ordine-del-giorno">Iscriviti</a>
+<a class="bottone bottone-piccolo" href="#ordine-del-giorno">Iscriviti</a>
 <button class="menu-apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </div>
 </header>
 <main id="contenuto">
-
-<section class="testa-pagina">
+<div class="fogli">
+<span class="ancora" aria-hidden="true"></span>
+<section class="testa-pagina foglio">
 <div class="contenitore">
 <h1 class="testa-titolo">Entra nel giro</h1>
 <p class="testa-attacco">Si entra da più porte, e si aprono tutte con una mail.</p>
 </div>
 </section>
-
-<section class="sezione porta" id="vieni" aria-labelledby="vieni-titolo">
+<span class="ancora" aria-hidden="true"></span>
+<section class="sezione porta foglio" id="vieni" aria-labelledby="vieni-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="vieni-titolo">Vieni</h2>
@@ -57,12 +58,12 @@
 <li><span class="passo">Fermata prenotata</span><h3>Suoni al citofono</h3><p>Qualche giorno prima arriva l'indirizzo, in privato. Sì, sali.</p></li>
 </ol>
 <p>In pubblico diciamo il quartiere, mai la via.</p>
-<a class="bottone" href="../#ordine-del-giorno">Iscriviti all'Ordine del giorno</a>
+<a class="bottone" href="#ordine-del-giorno">Iscriviti all'Ordine del giorno</a>
 </div>
 </div>
 </section>
-
-<section class="sezione porta" id="proponiti" aria-labelledby="proponiti-titolo">
+<span class="ancora" aria-hidden="true"></span>
+<section class="sezione porta foglio" id="proponiti" aria-labelledby="proponiti-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="proponiti-titolo">Proponiti</h2>
@@ -79,8 +80,8 @@
 </div>
 </div>
 </section>
-
-<section class="sezione porta" id="apri-casa" aria-labelledby="casa-titolo">
+<span class="ancora" aria-hidden="true"></span>
+<section class="sezione porta foglio" id="apri-casa" aria-labelledby="casa-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="casa-titolo">Apri casa</h2>
@@ -99,20 +100,47 @@
 </div>
 </div>
 </section>
-
-<section class="chiusura">
-<div class="contenitore">
-<p>Hai una domanda? Rispondiamo a tutti.</p>
-<a class="bottone" href="mailto:citofono@foraloop.it">Scrivici</a>
+<span class="ancora" aria-hidden="true"></span>
+<section class="chiusura foglio foglio--breve" aria-label="Cosa facciamo e contatti">
+<div class="contenitore chiusura-doppia">
+<div><p>Cinque modi di aprire una porta.</p><a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a></div>
+<div><p>Hai una domanda? Rispondiamo a tutti.</p><a class="bottone bottone-vuoto" href="mailto:citofono@foraloop.it">Scrivici</a></div>
 </div>
 </section>
+<span class="ancora" aria-hidden="true"></span>
+<section class="sezione sezione-blu foglio" id="ordine-del-giorno" aria-labelledby="odg-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="odg-titolo">Ordine del giorno</h2>
+<p class="attacco">La nostra mail: gli inviti, le novità e una cosa piccola di Milano.</p>
+<p class="nota">Una al mese, più l'invito quando c'è una serata. Ti cancelli con un clic. Come usiamo i tuoi dati: <a href="../privacy/">privacy</a>.</p>
+</div>
+<!-- Quando Brevo è pronto, qui va il suo modulo con gli stessi tre campi e la doppia conferma -->
+<form class="modulo" data-iscrizione action="mailto:citofono@foraloop.it?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
+<div class="campo"><label for="odg-nome">Nome</label><input id="odg-nome" name="nome" autocomplete="given-name" required></div>
+<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="email" type="email" autocomplete="email" required></div>
+<div class="campo"><label for="odg-come">Come ci hai conosciuto</label>
+<select id="odg-come" name="come ci hai conosciuto">
+<option value="">Scegli una risposta</option>
+<option>Instagram</option>
+<option>Da un amico o un'amica</option>
+<option>Da una locandina</option>
+<option>In un altro modo</option>
+</select></div>
+<button class="bottone" type="submit">Iscriviti</button>
+<p class="nota">Il pulsante apre una mail già scritta a citofono@foraloop.it: inviala e ti aggiungiamo noi.</p>
+<p class="esito" role="status"></p>
+</form>
+</div>
+</section>
+</div>
 </main>
 <footer class="piede">
 <div class="contenitore">
 <div class="piede-griglia">
 <div>
 <img class="piede-logo" src="../assets/logo-breve.svg" width="616" height="107" alt="Föraloop">
-<p style="margin-top:14px">Produzioni oltre la circonvalla.<br>Si dice fö-ra-lup.</p>
+<p class="piede-firma">Produzioni oltre la circonvalla.<br>Si dice fö-ra-lup.</p>
 </div>
 <div>
 <p>Scrivici</p>
