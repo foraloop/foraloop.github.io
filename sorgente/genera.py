@@ -2,7 +2,7 @@
 
 Uso: python3 genera.py <cartella-del-sito> <logo-parti.json>
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 SITO = pathlib.Path(sys.argv[1])
 PARTI = json.loads(pathlib.Path(sys.argv[2]).read_text())
@@ -46,11 +46,15 @@ ORG = {
 }
 
 # ── Pezzi comuni ──
-def testa(title, desc, path, r="./", casa=False, indicizza=True):
+VOCI = [("chi-siamo", "Chi siamo"), ("cosa-facciamo", "Cosa facciamo"), ("entra-nel-giro", "Entra nel giro")]
+
+def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva=""):
     robots = '<meta name="robots" content="noindex">\n' if (BOZZA or not indicizza) else ""
     jsonld = f'<script type="application/ld+json">{json.dumps(ORG, ensure_ascii=False)}</script>\n' if casa else ""
-    menu_href = "#" if casa else f"{r}#"
     classe = "testata testata--casa" if casa else "testata testata--fissa"
+    menu = "\n".join(f'<a href="{r}{slug}/"' + (' aria-current="page"' if slug == attiva else "") + f">{nome}</a>"
+                     for slug, nome in VOCI)
+    iscriviti = "#ordine-del-giorno" if casa else f"{r}#ordine-del-giorno"
     return f"""<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -79,11 +83,9 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True):
 <div class="contenitore testata-riga">
 <a class="testata-logo" href="{r}"><img src="{r}assets/logo-breve.svg" width="616" height="107" alt="Föraloop, pagina principale"></a>
 <nav class="menu" id="menu" aria-label="Principale">
-<a href="{menu_href}chi-siamo">Chi siamo</a>
-<a href="{menu_href}cosa-facciamo">Cosa facciamo</a>
-<a href="{menu_href}partecipa">Entra nel giro</a>
+{menu}
 </nav>
-<a class="bottone bottone-piccolo" href="{menu_href}ordine-del-giorno">Iscriviti</a>
+<a class="bottone bottone-piccolo" href="{iscriviti}">Iscriviti</a>
 <button class="menu-apri" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </div>
 </header>
@@ -91,6 +93,7 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True):
 """
 
 def piede(r="./"):
+    pagine = "".join(f'<li><a href="{r}{slug}/">{nome}</a></li>' for slug, nome in VOCI)
     return f"""</main>
 <footer class="piede">
 <div class="contenitore">
@@ -102,6 +105,10 @@ def piede(r="./"):
 <div>
 <p>Scrivici</p>
 <ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{INSTAGRAM}">Instagram @foraloop.mi</a></li></ul>
+</div>
+<div>
+<p>Föraloop</p>
+<ul>{pagine}</ul>
 </div>
 <div>
 <p>Il sito</p>
@@ -116,105 +123,13 @@ def piede(r="./"):
 </html>
 """
 
-MODULO_CORTO = f"""<form class="iscrizione" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
-<label for="email-apertura">La tua email, per ricevere gli inviti</label>
-<div class="iscrizione-riga">
-<input id="email-apertura" name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required>
-<button class="bottone" type="submit">Iscriviti</button>
-</div>
-<p class="nota">Una mail al mese, più l'invito quando c'è una serata. Ti cancelli con un clic. Come usiamo il tuo indirizzo: <a href="privacy/">privacy</a>.</p>
-<p class="esito" role="status"></p>
-</form>"""
-
 QUARTIERI = ["Barona", "Quarto Oggiaro", "Ortica", "Lambrate", "Giambellino", "Bovisa e Ghisolfa",
              "QT8 e Monte Stella", "Chinatown", "Isola", "NoLo e via Padova", "Niguarda", "Bicocca",
              "Corvetto", "Chiaravalle", "Gratosoglio", "Baggio"]
 FASCIA = "".join(f"<li>{q}</li>" for q in QUARTIERI)
 
-# ── Home: chi siamo, cosa facciamo, come si entra nel giro ──
-# Le cinque tappe del giro, a 72 gradi l'una dall'altra sull'anello (raggio 140, centro 200,200)
-TAPPE = "\n".join(
-    f'<circle cx="{x}" cy="{y}" r="19" fill="#F4E8C1" stroke="#2340A8" stroke-width="2"/><text x="{x}" y="{y + 6:.1f}">{n}</text>'
-    for n, (x, y) in enumerate([(200.0, 60.0), (333.1, 156.7), (282.3, 313.3), (117.7, 313.3), (66.9, 156.7)], 1))
-
-HOME = testa(
-    "Föraloop (foraloop) · Feste e concerti in casa a Milano",
-    "Föraloop, anche foraloop, si legge fö-ra-lup: feste e concerti nelle case di Milano, quasi sempre oltre la circonvalla. L'invito arriva con la newsletter.",
-    "/", casa=True) + f"""
-<section class="apertura" aria-label="Föraloop">
-<div class="contenitore">
-<h1 class="apertura-marchio"><span class="nascosto">Föraloop, produzioni oltre la circonvalla</span>{MARCHIO}</h1>
-<p class="pronuncia">Si dice fö-ra-lup.</p>
-<div class="apertura-riga">
-<div>
-<p class="apertura-titolo">Feste, concerti e piccole produzioni nelle case di Milano.</p>
-<p class="apertura-testo">Portiamo musica, parole e immagini dove la città abita: nei salotti e nei cortili, quasi sempre oltre la circonvalla.</p>
-</div>
-{MODULO_CORTO}
-</div>
-</div>
-</section>
-
-<div class="fascia" data-fascia role="img" aria-label="Quartieri di Milano: {", ".join(QUARTIERI)}">
-<div class="fascia-binario" aria-hidden="true"><ul>{FASCIA}</ul><ul>{FASCIA}</ul></div>
-</div>
-
-<section class="sezione" id="chi-siamo" aria-labelledby="chi-titolo">
-<div class="contenitore due-colonne">
-<div>
-<h2 class="titolo" id="chi-titolo">Chi siamo</h2>
-<p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
-</div>
-<div>
-<p class="attacco">Föraloop mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano. Ogni volta in una casa diversa, davanti a un pubblico che ascolta.</p>
-<p>Stiamo con la Milano che torna a casa, accende la luce e invita i vicini. Non con quella in vetrina, delle liste all'ingresso.</p>
-<dl class="valori">
-<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd></div>
-<div><dt>Aprire</dt><dd>Si entra anche da fuori, e anche da soli. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
-<div><dt>Fare</dt><dd>Diciamo cosa, dove, quando e quanto costa. Poi lo facciamo bene.</dd></div>
-</dl>
-</div>
-</div>
-</section>
-
-<section class="sezione" id="cosa-facciamo" aria-labelledby="cosa-titolo">
-<div class="contenitore due-colonne">
-<div class="giro" aria-hidden="true">
-<svg viewBox="0 0 400 400">
-<circle cx="200" cy="200" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
-<g font-family="Geist Mono, monospace" font-weight="500" font-size="18" text-anchor="middle" fill="#2340A8">
-{TAPPE}
-</g>
-</svg>
-<div class="giro-spia"></div>
-</div>
-<div>
-<h2 class="titolo" id="cosa-titolo">Cosa facciamo</h2>
-<p class="attacco">Cinque modi di aprire una porta, che si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
-<ol class="attivita">
-<li><h3>Uso abitativo</h3><p>Feste e concerti in casa: musica dal vivo, dischi scelti e gente nuova, ogni volta in un quartiere diverso.</p></li>
-<li><h3>Varie ed eventuali</h3><p>Piccoli spettacoli da camera, fatti per un salotto e per chi lo abita.</p></li>
-<li><h3>Cambio lato</h3><p>Laboratori per chi comincia: si lavora in coppia con chi ha più esperienza, e si entra anche senza portfolio.</p></li>
-<li><h3>Parete d'ascolto</h3><p>Progetti di quartiere: artisti di discipline diverse raccontano lo stesso luogo di Milano, e il lavoro torna a chi ci abita.</p></li>
-<li><h3>Archivio delle stanze</h3><p>Appunti, fotografie, registrazioni e crediti di ogni produzione, per ritrovare chi hai visto e proporgli qualcosa.</p></li>
-</ol>
-</div>
-</div>
-</section>
-
-<section class="sezione" id="partecipa" aria-labelledby="partecipa-titolo">
-<div class="contenitore">
-<h2 class="titolo" id="partecipa-titolo">Entra nel giro</h2>
-<p class="attacco">Si entra da più porte.</p>
-<ul class="porte">
-<li><h3>Vieni</h3><p>Gli inviti arrivano con l'Ordine del giorno, la nostra mail. Si può venire anche da soli.</p><a class="bottone bottone-vuoto" href="#ordine-del-giorno">Iscriviti all'Ordine del giorno</a></li>
-<li><h3>Proponiti</h3><p>Suoni, reciti, scrivi o fotografi? Ti mettiamo in coppia con qualcuno fuori dal tuo giro, davanti a un pubblico che ascolta.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Mi%20propongo">Mandaci due righe e un link</a></li>
-<li><h3>Apri casa</h3><p>Hai un salotto o un cortile? Al resto pensiamo noi: l'avviso ai vicini, le regole della serata, le pulizie del giorno dopo.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a></li>
-</ul>
-</div>
-</section>
-
-<section class="sezione sezione-blu" id="ordine-del-giorno" aria-labelledby="odg-titolo">
+# ── Home: il marchio, i quartieri, chi siamo e l'Ordine del giorno ──
+ORDINE = f"""<section class="sezione sezione-blu" id="ordine-del-giorno" aria-labelledby="odg-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="odg-titolo">Ordine del giorno</h2>
@@ -238,23 +153,330 @@ HOME = testa(
 <p class="esito" role="status"></p>
 </form>
 </div>
+</section>"""
+
+HOME = testa(
+    "Föraloop (foraloop) · Feste e concerti in casa a Milano",
+    "Föraloop, anche foraloop, si legge fö-ra-lup: feste e concerti nelle case di Milano, quasi sempre oltre la circonvalla. L'invito arriva con la newsletter.",
+    "/", casa=True) + f"""
+<section class="apertura" aria-label="Föraloop">
+<div class="contenitore">
+<div>
+<h1 class="apertura-marchio"><span class="nascosto">Föraloop, produzioni oltre la circonvalla</span>{MARCHIO}</h1>
+<p class="pronuncia">Si dice fö-ra-lup.</p>
+</div>
+<div class="apertura-riga">
+<p class="apertura-titolo">Feste, concerti e piccole produzioni nelle case di Milano.</p>
+<p class="apertura-testo">Portiamo musica, parole e immagini dove la città abita: nei salotti e nei cortili, quasi sempre oltre la circonvalla.</p>
+</div>
+</div>
 </section>
+
+<div class="fascia" data-fascia role="img" aria-label="Quartieri di Milano: {", ".join(QUARTIERI)}">
+<div class="fascia-binario" aria-hidden="true"><ul>{FASCIA}</ul><ul>{FASCIA}</ul></div>
+</div>
+
+<section class="sezione" id="chi-siamo" aria-labelledby="chi-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="chi-titolo">Chi siamo</h2>
+<p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
+</div>
+<div>
+<p class="attacco">Föraloop mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano. Ogni volta in una casa diversa, davanti a un pubblico che ascolta.</p>
+<p>Stiamo con la Milano che torna a casa, accende la luce e invita i vicini. Non con quella in vetrina, delle liste all'ingresso.</p>
+<dl class="valori">
+<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd></div>
+<div><dt>Aprire</dt><dd>Si entra anche da fuori, e anche da soli. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
+<div><dt>Fare</dt><dd>Diciamo cosa, dove, quando e quanto costa. Poi lo facciamo bene.</dd></div>
+</dl>
+<p class="avanti"><a class="bottone bottone-vuoto" href="chi-siamo/">Leggi chi siamo</a></p>
+</div>
+</div>
+</section>
+
+{ORDINE}
 """ + piede()
+
+# ── Chi siamo, per esteso: dall'identità comunicativa ──
+# Schema non in scala: tre anelli intorno al Duomo e la spia fuori dalla circonvalla, verso le due come nel logo
+ANELLI = f"""<svg class="anelli" viewBox="0 0 440 440" aria-hidden="true" focusable="false">
+<circle cx="220" cy="220" r="52" fill="none" stroke="#2340A8" stroke-width="2"/>
+<circle cx="220" cy="220" r="100" fill="none" stroke="#2340A8" stroke-width="2"/>
+<circle cx="220" cy="220" r="150" fill="none" stroke="{ROSSO}" stroke-width="24"/>
+<circle cx="220" cy="220" r="4" fill="#2340A8"/>
+<circle cx="389" cy="133" r="18" fill="{ARANCIO}"/>
+<g font-family="Geist Mono, monospace" font-weight="500" font-size="15" fill="#2340A8" text-anchor="middle">
+<text x="220" y="244">Duomo</text>
+<text x="220" y="300">Navigli</text>
+<text x="220" y="347">Bastioni</text>
+<text x="220" y="412">Circonvalla</text>
+<text x="389" y="102">Oltre</text>
+</g>
+</svg>"""
+
+CHI_SIAMO = testa(
+    "Chi siamo: una casa di produzione senza sede · Föraloop",
+    "Föraloop è una casa di produzione culturale senza sede: porta feste, concerti e piccole produzioni nelle case di Milano, quasi sempre oltre la circonvalla.",
+    "/chi-siamo/", r="../", attiva="chi-siamo") + f"""
+<section class="testa-pagina">
+<div class="contenitore">
+<h1 class="testa-titolo">Chi siamo</h1>
+<div class="due-colonne">
+<p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
+<p class="testa-attacco">Föraloop porta feste, concerti e piccole produzioni dove Milano abita: nelle case e nei cortili, soprattutto oltre la circonvalla. Mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano.</p>
+</div>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="promessa-titolo">
+<div class="contenitore due-colonne">
+<h2 class="titolo" id="promessa-titolo">La promessa</h2>
+<div>
+<p class="promessa">Ti facciamo entrare dove Milano abita, non dove si mette in mostra: dietro un portone, su per una scala, in una stanza dove ascolti qualcuno di bravo e conosci qualcuno di nuovo.</p>
+<p class="attacco">Non stiamo con la Milano vetrina: quella «da bere», quella che «non si ferma», quella delle liste all'ingresso. Stiamo con la Milano che torna a casa, accende la luce e invita i vicini.</p>
+</div>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="nome-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="nome-titolo">Il nome e il segno</h2>
+<img class="segno-grande" src="../assets/segno.svg" width="140" height="107" alt="">
+</div>
+<div>
+<p class="attacco">Föraloop si dice fö-ra-lup. Föra in milanese vuol dire «fuori», loop è il giro.</p>
+<p>In inglese <i lang="en">out of the loop</i> è chi sta fuori dal giro. Noi stiamo fuori dagli anelli della città e dai giri di persone che si conoscono già, e teniamo la porta aperta. Dove la ö non si può scrivere, il nome diventa foraloop.</p>
+<p>Il segno è una spia: un cerchio con la luce fuori, come quella della fermata prenotata sulla 90-91. Il cerchio è il giro, la luce siamo noi che scendiamo.</p>
+</div>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="oltre-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="oltre-titolo">Oltre la circonvalla</h2>
+{ANELLI}
+</div>
+<div>
+<p class="attacco">Milano è fatta ad anelli. Ogni anello è stato un confine, e ogni volta la città l'ha scavalcato.</p>
+<dl class="cerchie">
+<div><dt>La cerchia dei Navigli</dt><dd>L'anello d'acqua più interno, coperto tra il 1929 e il 1930. Oggi è una fila di strade.</dd></div>
+<div><dt>I Bastioni</dt><dd>Le mura spagnole, alzate nel Cinquecento e quasi tutte demolite tra Otto e Novecento. Fuori c'erano i Corpi Santi, dove le merci non pagavano il dazio.</dd></div>
+<div><dt>La circonvalla</dt><dd>La circonvallazione esterna del Piano Beruto, del 1884. Il filobus 90-91 la percorre tutta, e passa anche di notte.</dd></div>
+<div><dt>Oltre</dt><dd>Le tangenziali, le cascine, i campi dell'abbazia di Chiaravalle.</dd></div>
+</dl>
+<p class="dopo-elenco">Per noi «oltre la circonvalla» vuol dire questo: il punto dove la città ha sempre scavalcato i suoi confini. Le serate stanno quasi sempre lì, e quando una casa sta dentro lo diciamo.</p>
+</div>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="verbi-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="verbi-titolo">Tre verbi</h2>
+<p>Tengono insieme tutto quello che facciamo.</p>
+</div>
+<dl class="verbi">
+<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd><dd class="come"><b>Come si vede.</b> Feste in casa e nei cortili. Alle 21:59 il volume scende.</dd></div>
+<div><dt>Aprire</dt><dd>Si entra da fuori. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd><dd class="come"><b>Come si vede.</b> Si entra anche da soli. Serate a quattro mani, quartieri raccontati da chi ci vive.</dd></div>
+<div><dt>Fare</dt><dd>La concretezza milanese: si dice cosa, dove, quando e quanto costa, e poi lo si fa bene.</dd><dd class="come"><b>Come si vede.</b> Avvisi chiari, orari rispettati, crediti per tutti. Nessuna produzione parte senza il compenso coperto per chi ci lavora.</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="diventa-titolo">
+<div class="contenitore due-colonne">
+<h2 class="titolo" id="diventa-titolo">Milanesi si diventa</h2>
+<div>
+<p class="attacco">Milano si è sempre aperta a chi arriva.</p>
+<p>Sant'Ambrogio, il patrono, era nato a Treviri. Leonardo arrivò da Firenze e si presentò a Ludovico il Moro con una lettera. Stendhal è sepolto a Montmartre sotto la scritta «Arrigo Beyle Milanese». E a Milano l'osteria popolare, il trani, prende il nome da un vino pugliese.</p>
+<p>Da noi chi arriva da fuori è un Non residente: milanesi non si nasce, si diventa abitandoci.</p>
+</div>
+</div>
+</section>
+
+<section class="sezione" aria-labelledby="voce-titolo">
+<div class="contenitore due-colonne">
+<h2 class="titolo" id="voce-titolo">Come parliamo</h2>
+<div>
+<p class="attacco">Se Föraloop fosse una persona, sarebbe la portinaia che mette i dischi: conosce i nomi sul citofono, apre il portone a chi arriva da fuori e il sabato alza il volume fino alle 21:59.</p>
+<p>Eleganti e alla mano, ambiziosi senza tirarsela, ironici con chi comanda e teneri con chi abita. Prima le informazioni, poi il resto: il numero esatto al posto dell'aggettivo.</p>
+</div>
+</div>
+</section>
+
+<section class="chiusura">
+<div class="contenitore">
+<p>Cinque modi di aprire una porta.</p>
+<a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a>
+</div>
+</section>
+""" + piede("../")
+
+# ── Cosa facciamo: l'anello resta fermo, la spia gira e si ferma sulla tappa che stai leggendo ──
+def sul_giro(raggio, k, n=5, centro=220):
+    angolo = math.radians(360 / n * k)
+    return round(centro + raggio * math.sin(angolo), 1), round(centro - raggio * math.cos(angolo), 1)
+
+FERMATE_SVG = "".join(f'<circle cx="{x}" cy="{y}" r="7"/>' for x, y in (sul_giro(186, k) for k in range(5)))
+NUMERI_SVG = "".join(f'<text x="{x}" y="{y}" dominant-baseline="central">{k + 1}</text>'
+                     for k, (x, y) in enumerate(sul_giro(96, k) for k in range(5)))
+PERCORSO = f"""<svg viewBox="0 0 440 440" focusable="false">
+<circle cx="220" cy="220" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
+<g class="percorso-fermate" fill="{ARANCIO}">{FERMATE_SVG}</g>
+<g class="percorso-numeri" font-family="Geist Mono, monospace" font-weight="500" font-size="22" fill="#2340A8" text-anchor="middle">{NUMERI_SVG}</g>
+<g class="percorso-spia"><circle cx="220" cy="34" r="14" fill="{ARANCIO}"/></g>
+</svg>"""
+
+ATTIVITA = [
+    ("uso-abitativo", "Uso abitativo", "Feste e concerti in casa, ogni volta in un quartiere diverso.", [
+        ("Com'è", "Musica dal vivo e dischi scelti, una scaletta che arriva da ovunque e gente nuova. Alle 21:59 il volume scende: i vicini sono vicini."),
+        ("Chi ci lavora", "Chi suona, chi canta, chi cura il suono e chi apre la porta. Ognuno ha il suo nome nei crediti."),
+        ("Per chi", "Per chiunque chieda l'invito. Si viene anche da soli.")]),
+    ("varie-ed-eventuali", "Varie ed eventuali", "Piccoli spettacoli da camera, scritti a più mani per un salotto o una sala condominiale.", [
+        ("Com'è", "Teatro, parole e musica a pochi passi dal pubblico. Il programma di sala è un foglio da portare a casa."),
+        ("Chi ci lavora", "Persone di mestieri diversi che non avevano mai scritto insieme.")]),
+    ("cambio-lato", "Cambio lato", "Laboratori per chi comincia, guidati da chi lo fa da anni.", [
+        ("Com'è", "Si lavora a coppie, e alla fine resta qualcosa fatto insieme. Ci sono anche ascolti, letture e il barlafus, il mercatino di scambio."),
+        ("Per chi", "Per chi comincia: si entra anche senza portfolio.")]),
+    ("parete-d-ascolto", "Parete d'ascolto", "Progetti di quartiere: artisti di discipline diverse raccontano lo stesso luogo di Milano.", [
+        ("Com'è", "Immagini, suoni e parole nati da una via, un cortile, una piazza. Il lavoro torna nel quartiere, con un incontro curato insieme a chi ci abita."),
+        ("Come lo raccontiamo", "Con chi ci abita, mai al suo posto. I nomi giusti, niente cartoline del degrado.")]),
+    ("archivio-delle-stanze", "Archivio delle stanze", "La memoria di ogni produzione.", [
+        ("Cosa c'è", "Appunti, fotografie, registrazioni autorizzate e crediti."),
+        ("A cosa serve", "A ritrovare chi hai visto, ascoltarne il lavoro e proporgli qualcosa. Ogni serata lascia al suo quartiere una pagina d'archivio.")]),
+]
+
+def tappa(n, slug, titolo, attacco, dettagli):
+    righe = "".join(f"<div><dt>{dt}</dt><dd>{dd}</dd></div>" for dt, dd in dettagli)
+    return (f'<li class="tappa" id="{slug}"><p class="tappa-numero" aria-hidden="true">{n}</p>'
+            f'<h2>{titolo}</h2><p class="tappa-attacco">{attacco}</p><dl class="tappa-dettagli">{righe}</dl></li>')
+
+TAPPE_HTML = "\n".join(tappa(n, *voce) for n, voce in enumerate(ATTIVITA, 1))
+
+COSA_FACCIAMO = testa(
+    "Cosa facciamo: feste, spettacoli e laboratori · Föraloop",
+    "Feste e concerti in casa, spettacoli da camera, laboratori, progetti di quartiere e un archivio: i cinque modi in cui Föraloop apre una porta a Milano.",
+    "/cosa-facciamo/", r="../", attiva="cosa-facciamo") + f"""
+<section class="testa-pagina">
+<div class="contenitore">
+<h1 class="testa-titolo">Cosa facciamo</h1>
+<p class="testa-attacco">Cinque modi di aprire una porta, che si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
+</div>
+</section>
+
+<section class="percorso" data-percorso aria-label="Le cinque attività">
+<div class="contenitore percorso-griglia">
+<div class="percorso-giro" aria-hidden="true">
+{PERCORSO}
+<p class="percorso-nome">{ATTIVITA[0][1]}</p>
+</div>
+<ol class="percorso-tappe">
+{TAPPE_HTML}
+</ol>
+</div>
+</section>
+
+<section class="chiusura">
+<div class="contenitore">
+<p>Vuoi esserci, proporti o aprire casa?</p>
+<a class="bottone" href="../entra-nel-giro/">Entra nel giro</a>
+</div>
+</section>
+""" + piede("../")
+
+# ── Entra nel giro: tre porte ──
+ENTRA = testa(
+    "Entra nel giro: vieni, proponiti o apri casa · Föraloop",
+    "Come entrare nel giro di Föraloop: vieni a una serata con l'invito, proponiti se suoni, reciti, scrivi o fotografi, oppure apri la tua casa a Milano.",
+    "/entra-nel-giro/", r="../", attiva="entra-nel-giro") + f"""
+<section class="testa-pagina">
+<div class="contenitore">
+<h1 class="testa-titolo">Entra nel giro</h1>
+<p class="testa-attacco">Si entra da più porte, e si aprono tutte con una mail.</p>
+</div>
+</section>
+
+<section class="sezione porta" id="vieni" aria-labelledby="vieni-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="vieni-titolo">Vieni</h2>
+<p class="attacco">Le serate sono su invito, e l'invito lo può chiedere chiunque. Si viene anche da soli.</p>
+</div>
+<div>
+<ol class="linea">
+<li><span class="passo">Prima fermata</span><h3>Ti iscrivi all'Ordine del giorno</h3><p>La nostra mail: una al mese, più l'invito quando c'è una serata.</p></li>
+<li><span class="passo">Seconda fermata</span><h3>Chiedi l'invito</h3><p>Quando apriamo una serata, nella mail trovi come chiederlo. Rispondiamo a tutti.</p></li>
+<li><span class="passo">Fermata prenotata</span><h3>Suoni al citofono</h3><p>Qualche giorno prima arriva l'indirizzo, in privato. Sì, sali.</p></li>
+</ol>
+<p>In pubblico diciamo il quartiere, mai la via.</p>
+<a class="bottone" href="../#ordine-del-giorno">Iscriviti all'Ordine del giorno</a>
+</div>
+</div>
+</section>
+
+<section class="sezione porta" id="proponiti" aria-labelledby="proponiti-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="proponiti-titolo">Proponiti</h2>
+<p class="attacco">Suoni, reciti, scrivi, fotografi? Cerchiamo persone che vogliono lavorare fuori dal proprio giro.</p>
+</div>
+<div>
+<p>A chi si propone facciamo una domanda: con chi vorresti lavorare, se per una volta potessi pescare fuori dal tuo ambiente? Poi ti mettiamo in coppia, troviamo la stanza giusta e una prima data, davanti a un pubblico che ascolta.</p>
+<ul class="elenco">
+<li>Il tuo nome va nei crediti, sul foglio della serata e nei post.</li>
+<li>Nessuna produzione parte senza il compenso coperto per chi ci lavora.</li>
+<li>Quello che fai resta nell'Archivio delle stanze, con i tuoi link.</li>
+</ul>
+<a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Mi%20propongo">Mandaci due righe e un link</a>
+</div>
+</div>
+</section>
+
+<section class="sezione porta" id="apri-casa" aria-labelledby="casa-titolo">
+<div class="contenitore due-colonne">
+<div>
+<h2 class="titolo" id="casa-titolo">Apri casa</h2>
+<p class="attacco">Hai un salotto grande, una sala condominiale o un cortile? Da noi la casa non è uno sfondo: è il punto.</p>
+</div>
+<div>
+<p>Tu apri la porta, al resto pensiamo noi.</p>
+<ul class="elenco">
+<li>Avvisiamo i vicini prima della serata.</li>
+<li>Le regole sono chiare: alle 21:59 il volume scende.</li>
+<li>Il giorno dopo pensiamo noi alle pulizie.</li>
+<li>L'indirizzo non lo pubblichiamo mai: arriva solo a chi ha l'invito.</li>
+<li>Il tuo nome va nei crediti, come quello di chi suona.</li>
+</ul>
+<a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a>
+</div>
+</div>
+</section>
+
+<section class="chiusura">
+<div class="contenitore">
+<p>Hai una domanda? Rispondiamo a tutti.</p>
+<a class="bottone" href="mailto:{EMAIL}">Scrivici</a>
+</div>
+</section>
+""" + piede("../")
 
 # ── Citofono: il link in bio ──
 CITOFONO = testa(
     "Citofono · Föraloop",
-    "I link di Föraloop: l'Ordine del giorno, chi siamo, cosa facciamo, Instagram e come scriverci.",
+    "I link di Föraloop: l'Ordine del giorno, chi siamo, cosa facciamo, come entrare nel giro e Instagram.",
     "/citofono/", r="../", indicizza=False) + f"""
 <section class="pagina">
 <div class="contenitore articolo">
-<p class="sali">Sì, sali.</p>
+<h1 class="sali">Sì, sali.</h1>
 <p class="citofono-serata"><span class="spia-viva" aria-hidden="true"></span><span>Feste, concerti e piccole produzioni nelle case di Milano.</span></p>
 <ul class="citofono-lista">
 <li><a class="primo" href="../#ordine-del-giorno">Iscriviti all'Ordine del giorno</a></li>
-<li><a href="../#chi-siamo">Chi siamo</a></li>
-<li><a href="../#cosa-facciamo">Cosa facciamo</a></li>
-<li><a href="mailto:{EMAIL}?subject=Mi%20propongo">Vuoi proporti o aprire casa? Scrivici</a></li>
+<li><a href="../chi-siamo/">Chi siamo</a></li>
+<li><a href="../cosa-facciamo/">Cosa facciamo</a></li>
+<li><a href="../entra-nel-giro/">Entra nel giro</a></li>
 <li><a href="{INSTAGRAM}">Instagram</a></li>
 </ul>
 </div>
@@ -316,13 +538,16 @@ ERRORE = testa(
 </section>
 """ + piede("/")
 
-for rel, html in [("index.html", HOME), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
+for rel, html in [("index.html", HOME), ("chi-siamo/index.html", CHI_SIAMO), ("cosa-facciamo/index.html", COSA_FACCIAMO),
+                  ("entra-nel-giro/index.html", ENTRA), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
                   ("cookie/index.html", COOKIE), ("404.html", ERRORE)]:
+    (SITO / rel).parent.mkdir(parents=True, exist_ok=True)
     (SITO / rel).write_text(html, encoding="utf-8")
 
 (SITO / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://foraloop.it/sitemap.xml\n")
 (SITO / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    '<url><loc>https://foraloop.it/</loc></url>\n</urlset>\n')
+    + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in ["/", "/chi-siamo/", "/cosa-facciamo/", "/entra-nel-giro/"])
+    + '</urlset>\n')
 print("pagine generate")

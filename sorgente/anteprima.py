@@ -5,7 +5,7 @@ pubblicare nulla.
 Uso, dalla cartella principale del repository:
     python3 sorgente/anteprima.py . <cartella di destinazione>
 
-Crea due file, la home e la pagina del citofono, con i nomi usati per la bozza 2. Per altre
+Crea un file per pagina: home, chi siamo, cosa facciamo, entra nel giro e citofono. Per altre
 pagine o altri nomi si cambia l'elenco in fondo al file.
 
 Cosa fa con ogni pagina:
@@ -42,6 +42,8 @@ def impacchetta(rel, nome):
     (OUT / nome).write_text(h)
     return OUT / nome
 
-for rel, nome in [("index.html", "foraloop-home-bozza-2.html"), ("citofono/index.html", "foraloop-citofono-bozza-2.html")]:
+PAGINE = [("index.html", "home"), ("chi-siamo/index.html", "chi-siamo"), ("cosa-facciamo/index.html", "cosa-facciamo"),
+          ("entra-nel-giro/index.html", "entra-nel-giro"), ("citofono/index.html", "citofono")]
+for rel, nome in [(rel, f"foraloop-{nome}-bozza-4.html") for rel, nome in PAGINE]:
     p = impacchetta(rel, nome)
     print(p, p.stat().st_size)
