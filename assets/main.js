@@ -99,21 +99,33 @@
   d.querySelectorAll('[data-tramonto]').forEach((el) => {
     el.innerHTML = `Oggi a Milano il sole tramonta alle <time>${tramonto(oggi)}</time>.`;
   });
+  // Chi siamo: l'ora di oggi in grande e i giorni che contano nella stagione dei caloriferi in corso
+  d.querySelectorAll('[data-tramonto-oggi]').forEach((el) => {
+    el.innerHTML = `Oggi a Milano il sole tramonta alle <time datetime="${oggi}">${tramonto(oggi)}</time>`;
+  });
+  const [annoOggi, meseOggi, giornoOggi] = oggi.split('-').map(Number);
+  const stagione = (meseOggi > 10 || (meseOggi === 10 && giornoOggi >= 15)) ? annoOggi : annoOggi - 1;
+  d.querySelectorAll('[data-tramonto-giorno]').forEach((el) => {
+    const [m, g] = el.dataset.tramontoGiorno.split('-').map(Number);
+    const giorno = `${m >= 10 ? stagione : stagione + 1}-${String(m).padStart(2, '0')}-${String(g).padStart(2, '0')}`;
+    el.dateTime = giorno;
+    el.textContent = tramonto(giorno);
+  });
 
-  // ── La fascia delle fermate scorre con la pagina, come le fermate dal finestrino ──
-  const fascia = d.querySelector('[data-fascia]');
-  if (fascia && !fermo) {
+  // ── Le fasce dei quartieri scorrono con la pagina, come le fermate dal finestrino; la seconda va al contrario ──
+  if (!fermo) d.querySelectorAll('[data-fascia]').forEach((fascia) => {
     const binario = fascia.querySelector('.fascia-binario');
+    const inversa = fascia.dataset.fascia === 'inversa';
     let visibile = false, attesa = false;
     const muovi = () => {
       attesa = false;
       const box = fascia.getBoundingClientRect();
-      const corsa = (innerHeight - box.top) / (innerHeight + box.height);
-      binario.style.setProperty('--sposta', `${(-6 - Math.min(Math.max(corsa, 0), 1) * 22).toFixed(2)}%`);
+      const corsa = Math.min(Math.max((innerHeight - box.top) / (innerHeight + box.height), 0), 1);
+      binario.style.setProperty('--sposta', `${(inversa ? -28 + corsa * 22 : -6 - corsa * 22).toFixed(2)}%`);
     };
     new IntersectionObserver(([voce]) => { visibile = voce.isIntersecting; if (visibile) muovi(); }).observe(fascia);
     addEventListener('scroll', () => { if (visibile && !attesa) { attesa = true; requestAnimationFrame(muovi); } }, { passive: true });
-  }
+  });
 
   // ── Cosa facciamo: la spia gira sull'anello e si ferma sulla tappa che stai leggendo ──
   const percorso = d.querySelector('[data-percorso]');
@@ -121,7 +133,7 @@
     const spia = percorso.querySelector('.percorso-spia');
     const nome = percorso.querySelector('.percorso-nome');
     const tappe = [...percorso.querySelectorAll('.tappa')];
-    const numeri = [...percorso.querySelectorAll('.percorso-numeri text')];
+    const fermate = [...percorso.querySelectorAll('.percorso-fermata')];
     const passo = 360 / tappe.length;
     let attiva = -1, attesa = false;
     const segui = () => {
@@ -137,17 +149,38 @@
       }
       if (fermo) pos = Math.round(pos);
       spia.style.transform = `rotate(${(pos * passo).toFixed(2)}deg)`;
+      fermate.forEach((f, k) => f.classList.toggle('is-accesa', Math.abs(pos - k) < 0.25));
       const ora = Math.round(pos);
       if (ora !== attiva) {
         attiva = ora;
         tappe.forEach((t, k) => t.classList.toggle('is-attiva', k === ora));
-        numeri.forEach((n, k) => n.classList.toggle('is-attivo', k === ora));
         if (nome) nome.textContent = tappe[ora].querySelector('h2').textContent;
       }
     };
     addEventListener('scroll', () => { if (!attesa) { attesa = true; requestAnimationFrame(segui); } }, { passive: true });
     addEventListener('resize', segui);
     segui();
+  }
+
+  // ── Fogli: ogni sezione scorre sopra la precedente; se stanno tutte nello schermo, la pagina si ferma a ogni foglio ──
+  const fogli = [...d.querySelectorAll('.foglio')];
+  if (fogli.length) {
+    const piede = d.querySelector('.piede');
+    const sistema = () => {
+      const testata = parseFloat(getComputedStyle(radice).getPropertyValue('--testata')) || 60;
+      const vista = innerHeight;
+      let stanno = true;
+      fogli.forEach((f) => {
+        const alto = f.offsetHeight;
+        f.style.setProperty('--cima', `${Math.min(testata, vista - alto)}px`);
+        if (alto > vista - testata + 2) stanno = false;
+      });
+      if (piede) radice.style.setProperty('--piede-alto', `${piede.offsetHeight}px`);
+      radice.classList.toggle('a-scatti', stanno && !fermo);
+    };
+    sistema();
+    addEventListener('resize', sistema);
+    if (d.fonts) d.fonts.ready.then(sistema);
   }
 
   // ── Iscrizione all'Ordine del giorno ──

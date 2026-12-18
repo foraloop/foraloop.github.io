@@ -18,14 +18,14 @@
   --serif:"Source Serif 4",Georgia,serif;
   --largo:1240px;
   --margine:clamp(20px,4.5vw,56px);
-  --testata:72px;
+  --testata:60px;
   color-scheme:light;
 }
 
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--burro);color:var(--blu);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--testata) + 16px)}
 body{margin:0;font:400 17px/1.62 var(--serif);text-rendering:optimizeLegibility}
-img,svg{display:block;max-width:100%}
+img,svg{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--blu);outline-offset:3px}
@@ -44,7 +44,7 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
 .bottone:hover{background:var(--burro);color:var(--blu)}
 .bottone-vuoto{background:transparent;color:var(--blu)}
 .bottone-vuoto:hover{background:var(--blu);color:var(--burro)}
-.bottone-piccolo{min-height:40px;padding:8px 16px;font-size:15px}
+.bottone-piccolo{min-height:34px;padding:6px 12px;font-size:13px}
 .sezione-blu .bottone{background:var(--burro);border-color:var(--burro);color:var(--blu)}
 .sezione-blu .bottone:hover{background:var(--blu);color:var(--burro)}
 
@@ -52,11 +52,11 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
 .testata{position:sticky;top:0;z-index:30;background:var(--burro);border-bottom:2px solid transparent;transition:border-color .3s}
 .testata.is-giu,.testata--fissa{border-bottom-color:var(--blu)}
 .testata-riga{display:flex;align-items:center;gap:20px;height:var(--testata)}
-.testata-logo{display:block;flex:none;width:136px}
-.menu{margin-left:auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,32px);font:500 15px/1 var(--mono)}
-.menu a{text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
+.testata-logo{display:block;flex:none;width:116px}
+.menu{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,2vw,28px);font:500 14px/1 var(--mono)}
+.menu a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}
 .menu a:hover,.menu a[aria-current="page"]{border-bottom-color:currentColor}
-.menu-apri{display:none;min-height:40px;padding:8px 14px;border:2px solid var(--blu);background:transparent;color:var(--blu);font:500 15px/1 var(--mono);cursor:pointer}
+.menu-apri{display:none;min-height:34px;padding:6px 12px;border:2px solid var(--blu);background:transparent;color:var(--blu);font:500 13px/1 var(--mono);cursor:pointer}
 
 @media (max-width:880px){
   .testata .bottone-piccolo{margin-left:auto}
@@ -70,7 +70,7 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
 }
 
 /* ── Apertura: il marchio grande e una riga su chi siamo; la fascia chiude la prima schermata ── */
-.apertura{--fascia:calc(2 * clamp(22px,3vw,34px) + clamp(26px,3.2vw,40px) + 4px);display:flex;flex-direction:column;min-height:calc(100svh - var(--testata) - var(--fascia));padding-block:clamp(24px,4vw,56px)}
+.apertura{--fascia:calc(2 * clamp(10px,1.3vw,16px) + clamp(17px,1.9vw,24px) + 4px);display:flex;flex-direction:column;min-height:calc(100svh - var(--testata) - var(--fascia));padding-block:clamp(24px,4vw,56px)}
 .apertura>.contenitore{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(40px,7vw,88px)}
 .apertura-marchio{margin:0}
 .marchio{width:100%;max-width:1000px;height:auto;overflow:visible}
@@ -109,11 +109,12 @@ input::placeholder{color:var(--blu);opacity:.55}
 .avanti{margin:32px 0 0}
 
 /* La fascia dei quartieri: un omaggio alla segnaletica della linea 1, che scorre con la pagina */
-.fascia{background:var(--rosso);color:var(--burro);overflow:hidden;padding-block:clamp(22px,3vw,34px);border-block:2px solid var(--rosso)}
+.fascia{background:var(--rosso);color:var(--burro);overflow:hidden;padding-block:clamp(10px,1.3vw,16px);border-block:2px solid var(--rosso)}
 .fascia-binario{display:flex;width:max-content;transform:translate3d(var(--sposta,-6%),0,0);will-change:transform}
 .fascia ul{display:flex;align-items:center;list-style:none;margin:0;padding:0}
-.fascia li{display:flex;align-items:center;font:500 clamp(26px,3.2vw,40px)/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.fascia li{display:flex;align-items:center;font:500 clamp(17px,1.9vw,24px)/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
 .fascia li::after{content:"";width:.42em;height:.42em;margin-inline:.8em;border:.11em solid var(--burro);border-radius:50%}
+.fascia--inversa .fascia-binario{transform:translate3d(var(--sposta,-28%),0,0)}
 
 /* Chi siamo, in home */
 .dichiarazione{font:500 clamp(30px,3.6vw,46px)/1.1 var(--mono);letter-spacing:-.03em;color:var(--rosso);max-width:13ch;margin:0}
@@ -163,8 +164,9 @@ input::placeholder{color:var(--blu);opacity:.55}
 .percorso-giro svg{width:min(100%,440px);height:auto;overflow:visible}
 .percorso-spia{transform-box:view-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion:no-preference){.percorso-spia{transition:transform .35s cubic-bezier(.3,.7,.3,1)}}
-.percorso-numeri text{transition:fill .2s}
-.percorso-numeri .is-attivo{fill:var(--rosso)}
+.percorso-fermata circle{fill:var(--burro);stroke:var(--arancio);stroke-width:3;transition:fill .25s}
+.percorso-fermata text{fill:var(--blu)}
+.percorso-fermata.is-accesa circle{fill:var(--arancio)}
 .percorso-nome{margin:0;min-height:1.3em;font:500 18px/1.3 var(--mono);text-align:center}
 .percorso-tappe{list-style:none;margin:0;padding:0}
 .tappa{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,80px)}
@@ -209,20 +211,77 @@ input::placeholder{color:var(--blu);opacity:.55}
 }
 
 /* ── Piè di pagina: in fondo, l'ora del tramonto ── */
-.piede{border-top:2px solid var(--blu);padding-block:48px 40px}
-.sezione-blu+.piede{border-top:0}
-.piede-griglia{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:32px;align-items:start}
-.piede-logo{width:180px}
-.piede p{margin:0 0 6px;font:400 14px/1.6 var(--mono)}
-.piede ul{list-style:none;margin:0;padding:0;font:400 14px/1.9 var(--mono)}
-.piede-segno{width:56px;align-self:end}
-.tramonto{margin-top:36px!important;padding-top:16px;border-top:2px solid var(--blu)}
+.piede{position:relative;z-index:6;background:var(--burro);border-top:2px solid var(--blu);padding-block:22px 12px}
+.piede-griglia{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:14px 28px;align-items:start}
+.piede-logo{width:124px}
+.piede p{margin:0 0 4px;font:400 13px/1.5 var(--mono)}
+.piede .piede-firma{margin-top:10px}
+.piede ul{list-style:none;margin:0;padding:0;font:400 13px/1.75 var(--mono)}
+.piede-segno{width:38px;align-self:end}
+.tramonto{margin-top:14px!important;padding-top:8px;border-top:2px solid var(--blu)}
 .tramonto:empty{display:none}
 @media (max-width:860px){
-  .piede-griglia{grid-template-columns:1fr 1fr}
-  .piede-griglia>div:first-child{grid-column:1/-1}
-  .piede-segno{grid-column:2;justify-self:end}
+  .piede-griglia{grid-template-columns:1fr 1fr;gap:12px 20px}
+  .piede-griglia>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .piede-griglia>div:first-child .piede-firma{margin:0;text-align:right}
+  .piede-griglia>div:nth-child(2){grid-column:1/-1}
+  .piede-segno{display:none}
+  .piede-logo{width:108px}
 }
+
+/* ── Pagine interne: caratteri un po' più piccoli che in home ── */
+.interna{font-size:16px}
+.interna .testa-titolo{font-size:clamp(38px,5.6vw,76px)}
+.interna .titolo{font-size:clamp(24px,2.6vw,34px)}
+.interna .dichiarazione{font-size:clamp(23px,2.6vw,34px)}
+.interna .attacco,.interna .testa-attacco,.interna .tappa-attacco{font-size:clamp(17px,1.4vw,19px)}
+.interna .promessa{font-size:clamp(20px,2.2vw,29px)}
+.interna .tappa h2{font-size:clamp(24px,2.6vw,34px)}
+.interna .chiusura p{font-size:clamp(20px,2.2vw,28px)}
+.interna .linea h3{font-size:18px}
+
+/* L'ora del tramonto, in Chi siamo */
+.tramonto-oggi{margin:clamp(16px,3vw,32px) 0 0;font:500 15px/1.4 var(--mono)}
+.tramonto-oggi time{display:block;margin-top:6px;font:500 clamp(56px,7vw,96px)/1 var(--mono);letter-spacing:-.04em;color:var(--rosso)}
+.tramonto-oggi:empty{display:none}
+.tramonti{margin:22px 0 0}
+.tramonti div{display:grid;grid-template-columns:8rem 1fr auto;gap:2px 18px;padding:10px 0;border-top:1px solid var(--blu)}
+.tramonti div:last-child{border-bottom:1px solid var(--blu)}
+.tramonti dt{font:500 15px/1.6 var(--mono)}
+.tramonti dd{margin:0}
+.tramonti .ora{font:500 17px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+@media (max-width:520px){
+  .tramonti div{grid-template-columns:1fr auto}
+  .tramonti dt,.tramonti dd:not(.ora){grid-column:1}
+  .tramonti .ora{grid-column:2;grid-row:1 / span 2;align-self:center}
+}
+
+/* Entra nel giro: la chiusura in due */
+.chiusura .chiusura-doppia{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px;align-items:start}
+.chiusura-doppia>div{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+@media (max-width:760px){.chiusura .chiusura-doppia{grid-template-columns:1fr}}
+
+/* Prossima fermata: il collegamento alla pagina successiva */
+.prossima{border-top:2px solid var(--blu)}
+.prossima-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:clamp(32px,5vw,60px);text-decoration:none}
+.prossima-etichetta{flex-basis:100%;font:500 14px/1.2 var(--mono)}
+.prossima-nome{font:500 clamp(28px,3.4vw,44px)/1.05 var(--mono);letter-spacing:-.025em;color:var(--rosso)}
+.prossima-link::after{content:"";width:clamp(20px,2.2vw,28px);aspect-ratio:1;border-radius:50%;background:var(--arancio);transition:transform .25s}
+.prossima-link:hover::after{transform:scale(1.25)}
+.prossima-link:hover .prossima-nome{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+
+/* ── Fogli: le sezioni scorrono una sopra l'altra; se stanno tutte nello schermo, la pagina si ferma a ogni foglio ── */
+.fogli{position:relative}
+.ancora{display:block;height:0}
+.foglio{position:sticky;top:var(--cima,var(--testata));min-height:calc(100svh - var(--testata));display:flex;flex-direction:column;justify-content:center;background:var(--burro);border-top:2px solid var(--blu);padding-block:clamp(28px,5vh,64px)}
+.fogli>.foglio:first-of-type{border-top:0}
+.foglio--breve{min-height:0}
+.sezione-blu.foglio{background:var(--blu);border-top-color:var(--blu)}
+.con-fogli .fogli::after{content:"";display:block;height:var(--piede-alto,0px)}
+.con-fogli .piede{margin-top:calc(var(--piede-alto,0px) * -1)}
+html.a-scatti{scroll-snap-type:y mandatory;scroll-padding-top:var(--testata)}
+html.a-scatti .ancora{scroll-snap-align:start;scroll-snap-stop:always}
+html.a-scatti .piede{scroll-snap-align:end}
 
 /* ── Pagine di servizio ── */
 .pagina{padding-block:clamp(40px,6vw,88px)}
