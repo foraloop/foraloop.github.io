@@ -11,10 +11,10 @@ Il sito di Föraloop: feste e concerti nelle case di Milano, quasi sempre oltre 
 
 ## Come è fatto
 
-- `sorgente/genera.py` scrive le pagine HTML, `robots.txt`, `sitemap.xml`, `assets/logo-breve.svg` e `assets/segno.svg`. I testi si cambiano lì, non nelle pagine.
+- `sorgente/genera.py` scrive le pagine HTML, `robots.txt`, `sitemap.xml` e le quattro versioni del logo in `assets/` (`logo-breve.svg` e `segno.svg` per i fondi burro, `logo-breve-burro.svg` e `segno-burro.svg` per il piè di pagina blu). I testi si cambiano lì, non nelle pagine.
 - `assets/style.css` e `assets/main.js` si modificano direttamente.
 - Per rigenerare le pagine, dalla cartella principale: `python3 sorgente/genera.py . sorgente/logo-parti.json`
 - Al lancio, in `sorgente/genera.py` va messo `BOZZA = False`, che toglie il `noindex`.
-- `sorgente/anteprima.py` crea copie autonome della home e del citofono, da guardare senza pubblicare: `python3 sorgente/anteprima.py . <cartella>`
+- `sorgente/anteprima.py` crea copie autonome delle pagine principali, da guardare senza pubblicare: `python3 sorgente/anteprima.py . <cartella>`
 
 I font Geist Mono e Source Serif 4 sono distribuiti con la SIL Open Font License 1.1: le licenze sono in `assets/fonts/`.

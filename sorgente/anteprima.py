@@ -5,7 +5,8 @@ pubblicare nulla.
 Uso, dalla cartella principale del repository:
     python3 sorgente/anteprima.py . <cartella di destinazione>
 
-Crea un file per pagina: home, chi siamo, cosa facciamo, entra nel giro e citofono. Per altre
+Crea un file per pagina: home, chi siamo, cosa facciamo, entra nel giro,
+ordine del giorno e citofono. Per altre
 pagine o altri nomi si cambia l'elenco in fondo al file.
 
 Cosa fa con ogni pagina:
@@ -27,6 +28,8 @@ js = (SITO / "assets/main.js").read_text()
 immagini = {
     "assets/logo-breve.svg": "data:image/svg+xml;base64," + b64(SITO / "assets/logo-breve.svg"),
     "assets/segno.svg": "data:image/svg+xml;base64," + b64(SITO / "assets/segno.svg"),
+    "assets/logo-breve-burro.svg": "data:image/svg+xml;base64," + b64(SITO / "assets/logo-breve-burro.svg"),
+    "assets/segno-burro.svg": "data:image/svg+xml;base64," + b64(SITO / "assets/segno-burro.svg"),
     "favicon": "data:image/png;base64," + b64(SITO / "favicon-32.png"),
 }
 
@@ -36,14 +39,15 @@ def impacchetta(rel, nome):
     h = re.sub(r'<link rel="stylesheet"[^>]+>', lambda m: f"<style>{css}</style>", h)
     h = re.sub(r'<script src="[^"]*main\.js" defer></script>', "", h)
     h = h.replace("</body>", f"<script>{js}</script>\n</body>")
-    for chiave in ("assets/logo-breve.svg", "assets/segno.svg"):
+    for chiave in ("assets/logo-breve.svg", "assets/segno.svg", "assets/logo-breve-burro.svg", "assets/segno-burro.svg"):
         h = re.sub(r'src="(?:\.\./|\./|/)?' + re.escape(chiave) + '"', f'src="{immagini[chiave]}"', h)
     h = re.sub(r'href="(?:\.\./|\./|/)?favicon-\d+\.png"', f'href="{immagini["favicon"]}"', h)
     (OUT / nome).write_text(h)
     return OUT / nome
 
 PAGINE = [("index.html", "home"), ("chi-siamo/index.html", "chi-siamo"), ("cosa-facciamo/index.html", "cosa-facciamo"),
-          ("entra-nel-giro/index.html", "entra-nel-giro"), ("citofono/index.html", "citofono")]
-for rel, nome in [(rel, f"foraloop-{nome}-bozza-5.html") for rel, nome in PAGINE]:
+          ("entra-nel-giro/index.html", "entra-nel-giro"),
+          ("ordine-del-giorno/index.html", "ordine-del-giorno"), ("citofono/index.html", "citofono")]
+for rel, nome in [(rel, f"foraloop-{nome}-bozza-6.html") for rel, nome in PAGINE]:
     p = impacchetta(rel, nome)
     print(p, p.stat().st_size)

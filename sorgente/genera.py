@@ -9,6 +9,7 @@ PARTI = json.loads(pathlib.Path(sys.argv[2]).read_text())
 BASE = "https://foraloop.it"
 BOZZA = True            # finché è True le pagine non vengono indicizzate
 ROSSO, ARANCIO = "#A75154", "#FF6C2F"
+BURRO = "#F4E8C1"
 EMAIL = "citofono@foraloop.it"
 INSTAGRAM = "https://www.instagram.com/foraloop.mi/"
 
@@ -24,6 +25,15 @@ def svg(viewbox, corpo, titolo):
 (SITO / "assets/segno.svg").write_text(svg(
     "-0.002 -91.502 140.493 106.504",
     f'<path d="{PARTI["anello"]}" fill="{ROSSO}"/><path d="{PARTI["spia"]}" fill="{ARANCIO}"/>',
+    "Föraloop, la spia"))
+# Le stesse due versioni in burro, per i fondi blu (il piè di pagina): burro e arancio sul blu, come da regole del logo
+(SITO / "assets/logo-breve-burro.svg").write_text(svg(
+    "-0.002 -91.502 616.592 106.504",
+    f'<path d="{PARTI["anello"]}{PARTI["nome"]}" fill="{BURRO}"/><path d="{PARTI["spia"]}" fill="{ARANCIO}"/>',
+    "Föraloop"))
+(SITO / "assets/segno-burro.svg").write_text(svg(
+    "-0.002 -91.502 140.493 106.504",
+    f'<path d="{PARTI["anello"]}" fill="{BURRO}"/><path d="{PARTI["spia"]}" fill="{ARANCIO}"/>',
     "Föraloop, la spia"))
 
 MARCHIO = f"""<svg class="marchio" viewBox="-0.002 -91.502 616.592 140.802" width="760" height="174" aria-hidden="true" focusable="false">
@@ -46,16 +56,29 @@ ORG = {
 }
 
 # ── Pezzi comuni ──
-VOCI = [("chi-siamo", "Chi siamo"), ("cosa-facciamo", "Cosa facciamo"), ("entra-nel-giro", "Entra nel giro")]
+# Le pagine del menu, ciascuna con le sue sezioni per la tendina
+VOCI = [
+    ("chi-siamo", "Chi siamo", [("promessa", "La promessa"), ("nome", "Il nome e il segno"), ("oltre", "Oltre la circonvalla"),
+                                ("verbi", "Tre verbi"), ("diventa", "Milanesi si diventa"), ("voce", "Come parliamo"),
+                                ("tramonto", "L'ora del tramonto")]),
+    ("cosa-facciamo", "Cosa facciamo", [("uso-abitativo", "Uso abitativo"), ("varie-ed-eventuali", "Varie ed eventuali"),
+                                        ("cambio-lato", "Cambio lato"), ("parete-d-ascolto", "Parete d'ascolto"),
+                                        ("archivio-delle-stanze", "Archivio delle stanze")]),
+    ("entra-nel-giro", "Entra nel giro", [("vieni", "Vieni"), ("proponiti", "Proponiti"), ("apri-casa", "Apri casa")]),
+]
 
-def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", interna=False, fogli=False, ordine_qui=False):
+def voce_menu(r, slug, nome, sezioni, attiva):
+    corrente = ' aria-current="page"' if slug == attiva else ""
+    sotto = "".join(f'<li><a href="{r}{slug}/#{ancora}">{titolo}</a></li>' for ancora, titolo in sezioni)
+    return f'<div class="menu-voce"><a class="menu-pagina" href="{r}{slug}/"{corrente}>{nome}</a><ul class="tendina">{sotto}</ul></div>'
+
+def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", interna=False, fogli=False, ordine_qui=False, blu=False):
     robots = '<meta name="robots" content="noindex">\n' if (BOZZA or not indicizza) else ""
     jsonld = f'<script type="application/ld+json">{json.dumps(ORG, ensure_ascii=False)}</script>\n' if casa else ""
     classe = "testata testata--casa" if casa else "testata testata--fissa"
-    menu = "\n".join(f'<a href="{r}{slug}/"' + (' aria-current="page"' if slug == attiva else "") + f">{nome}</a>"
-                     for slug, nome in VOCI)
-    iscriviti = "#ordine-del-giorno" if (casa or ordine_qui) else f"{r}#ordine-del-giorno"
-    classi = " ".join(nome for nome, si in (("interna", interna), ("con-fogli", fogli)) if si)
+    menu = "\n".join(voce_menu(r, slug, nome, sezioni, attiva) for slug, nome, sezioni in VOCI)
+    iscriviti = "#ordine-del-giorno" if ordine_qui else f"{r}ordine-del-giorno/"
+    classi = " ".join(nome for nome, si in (("interna", interna), ("con-fogli", fogli), ("pagina-blu", blu)) if si)
     corpo = f' class="{classi}"' if classi else ""
     return f"""<!DOCTYPE html>
 <html lang="it">
@@ -95,13 +118,14 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", inte
 """
 
 def piede(r="./"):
-    pagine = "".join(f'<li><a href="{r}{slug}/">{nome}</a></li>' for slug, nome in VOCI)
+    pagine = ("".join(f'<li><a href="{r}{slug}/">{nome}</a></li>' for slug, nome, _ in VOCI)
+              + f'<li><a href="{r}ordine-del-giorno/">Ordine del giorno</a></li>')
     return f"""</main>
 <footer class="piede">
 <div class="contenitore">
 <div class="piede-griglia">
 <div>
-<img class="piede-logo" src="{r}assets/logo-breve.svg" width="616" height="107" alt="Föraloop">
+<img class="piede-logo" src="{r}assets/logo-breve-burro.svg" width="616" height="107" alt="Föraloop">
 <p class="piede-firma">Produzioni oltre la circonvalla.<br>Si dice fö-ra-lup.</p>
 </div>
 <div>
@@ -116,7 +140,7 @@ def piede(r="./"):
 <p>Il sito</p>
 <ul><li><a href="{r}citofono/">Citofono</a></li><li><a href="{r}privacy/">Privacy</a></li><li><a href="{r}cookie/">Cookie</a></li></ul>
 </div>
-<img class="piede-segno" src="{r}assets/segno.svg" width="140" height="107" alt="">
+<img class="piede-segno" src="{r}assets/segno-burro.svg" width="140" height="107" alt="">
 </div>
 <p class="tramonto" data-tramonto></p>
 </div>
@@ -130,40 +154,30 @@ QUARTIERI = ["Barona", "Quarto Oggiaro", "Ortica", "Lambrate", "Giambellino", "B
              "Corvetto", "Chiaravalle", "Gratosoglio", "Baggio"]
 FASCIA = "".join(f"<li>{q}</li>" for q in QUARTIERI)
 
-# ── Home: il marchio, i quartieri, chi siamo e l'Ordine del giorno ──
-def ordine(r="", foglio=False):
-    classe = "sezione sezione-blu foglio" if foglio else "sezione sezione-blu"
-    return f"""<section class="{classe}" id="ordine-del-giorno" aria-labelledby="odg-titolo">
-<div class="contenitore due-colonne">
-<div>
-<h2 class="titolo" id="odg-titolo">Ordine del giorno</h2>
-<p class="attacco">La nostra mail: gli inviti, le novità e una cosa piccola di Milano.</p>
-<p class="nota">Una al mese, più l'invito quando c'è una serata. Ti cancelli con un clic. Come usiamo i tuoi dati: <a href="{r}privacy/">privacy</a>.</p>
-</div>
-<!-- Quando Brevo è pronto, qui va il suo modulo con gli stessi tre campi e la doppia conferma -->
-<form class="modulo" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
-<div class="campo"><label for="odg-nome">Nome</label><input id="odg-nome" name="nome" autocomplete="given-name" required></div>
-<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="email" type="email" autocomplete="email" required></div>
-<div class="campo"><label for="odg-come">Come ci hai conosciuto</label>
-<select id="odg-come" name="come ci hai conosciuto">
-<option value="">Scegli una risposta</option>
-<option>Instagram</option>
-<option>Da un amico o un'amica</option>
-<option>Da una locandina</option>
-<option>In un altro modo</option>
-</select></div>
-<button class="bottone" type="submit">Iscriviti</button>
-<p class="nota">Il pulsante apre una mail già scritta a {EMAIL}: inviala e ti aggiungiamo noi.</p>
-<p class="esito" role="status"></p>
-</form>
-</div>
-</section>"""
+# ── Home: il marchio, poi le sezioni divise dalle fasce dei quartieri ──
+FASCIA_INVERSA = "".join(f"<li>{q}</li>" for q in reversed(QUARTIERI))
+
+def fascia(inversa=False, lieve=False, etichetta=""):
+    """Una fascia dei quartieri. Scorre con la pagina; quella inversa va nel verso opposto. Le lievi dividono le sezioni delle pagine interne."""
+    lista = FASCIA_INVERSA if inversa else FASCIA
+    classi = "fascia" + (" fascia--inversa" if inversa else "") + (" fascia--lieve" if lieve else "")
+    dato = 'data-fascia="inversa"' if inversa else "data-fascia"
+    if etichetta:
+        return f'<div class="{classi}" {dato} role="img" aria-label="{etichetta}"><div class="fascia-binario" aria-hidden="true"><ul>{lista}</ul><ul>{lista}</ul></div></div>'
+    return f'<div class="{classi}" {dato} aria-hidden="true"><div class="fascia-binario"><ul>{lista}</ul><ul>{lista}</ul></div></div>'
 
 def impila(*fogli):
-    """Le sezioni diventano fogli che, scorrendo, si sovrappongono; l'ancora davanti a ogni foglio è il punto in cui la pagina si ferma."""
-    return '<div class="fogli">\n' + "".join(f'<span class="ancora" aria-hidden="true"></span>\n{f}\n' for f in fogli) + "</div>"
+    """Le sezioni diventano fogli che, scorrendo, si sovrappongono. Tra un foglio e l'altro passa una fascia dei quartieri,
+    ogni volta nel verso opposto; l'ancora davanti a ogni foglio è il punto in cui la pagina si ferma e dove porta la tendina."""
+    pezzi = []
+    for i, (ancora, foglio) in enumerate(fogli):
+        if i:
+            pezzi.append(fascia(inversa=bool((i - 1) % 2), lieve=True))
+        attributo = f' id="{ancora}"' if ancora else ""
+        pezzi.append(f'<span class="ancora"{attributo} aria-hidden="true"></span>\n{foglio}')
+    return '<div class="fogli">\n' + "\n".join(pezzi) + "\n</div>"
 
-FASCIA_INVERSA = "".join(f"<li>{q}</li>" for q in reversed(QUARTIERI))
+FASCIA_APERTURA = fascia(etichetta="Quartieri di Milano: " + ", ".join(QUARTIERI))
 
 HOME = testa(
     "Föraloop (foraloop) · Feste e concerti in casa a Milano",
@@ -171,20 +185,21 @@ HOME = testa(
     "/", casa=True) + f"""
 <section class="apertura" aria-label="Föraloop">
 <div class="contenitore">
-<div>
 <h1 class="apertura-marchio"><span class="nascosto">Föraloop, produzioni oltre la circonvalla</span>{MARCHIO}</h1>
-<p class="pronuncia">Si dice fö-ra-lup.</p>
-</div>
-<div class="apertura-riga">
-<p class="apertura-titolo">Feste, concerti e piccole produzioni nelle case di Milano.</p>
-<p class="apertura-testo">Portiamo musica, parole e immagini dove la città abita: nei salotti e nei cortili, quasi sempre oltre la circonvalla.</p>
-</div>
+<p class="pronuncia">Si dice fö-ra-lup <span class="ipa" lang="und-fonipa">/føraˈlup/</span></p>
 </div>
 </section>
 
-<div class="fascia" data-fascia role="img" aria-label="Quartieri di Milano: {", ".join(QUARTIERI)}">
-<div class="fascia-binario" aria-hidden="true"><ul>{FASCIA}</ul><ul>{FASCIA}</ul></div>
+{FASCIA_APERTURA}
+
+<section class="sezione presentazione" aria-label="Föraloop in una frase">
+<div class="contenitore apertura-riga">
+<p class="apertura-titolo">Feste, concerti e piccole produzioni nelle case di Milano.</p>
+<p class="apertura-testo">Portiamo musica, parole e immagini dove la città abita: nei salotti e nei cortili, quasi sempre oltre la circonvalla.</p>
 </div>
+</section>
+
+{fascia(inversa=True)}
 
 <section class="sezione" id="chi-siamo" aria-labelledby="chi-titolo">
 <div class="contenitore due-colonne">
@@ -205,11 +220,14 @@ HOME = testa(
 </div>
 </section>
 
-<div class="fascia fascia--inversa" data-fascia="inversa" aria-hidden="true">
-<div class="fascia-binario"><ul>{FASCIA_INVERSA}</ul><ul>{FASCIA_INVERSA}</ul></div>
-</div>
+{fascia()}
 
-{ordine()}
+<section class="sezione sezione-blu rimando" aria-labelledby="odg-titolo">
+<div class="contenitore rimando-riga">
+<h2 class="titolo" id="odg-titolo">Ordine del giorno</h2>
+<a class="bottone" href="ordine-del-giorno/">Iscriviti</a>
+</div>
+</section>
 """ + piede()
 
 # ── Chi siamo, per esteso: dall'identità comunicativa ──
@@ -241,7 +259,7 @@ CHI_SIAMO = testa(
     "Chi siamo: una casa di produzione senza sede · Föraloop",
     "Föraloop è una casa di produzione culturale senza sede: porta feste, concerti e piccole produzioni nelle case di Milano, quasi sempre oltre la circonvalla.",
     "/chi-siamo/", r="../", attiva="chi-siamo", interna=True, fogli=True) + impila(
-f"""<section class="testa-pagina foglio">
+("", f"""<section class="testa-pagina foglio">
 <div class="contenitore">
 <h1 class="testa-titolo">Chi siamo</h1>
 <div class="due-colonne">
@@ -249,8 +267,8 @@ f"""<section class="testa-pagina foglio">
 <p class="testa-attacco">Föraloop porta feste, concerti e piccole produzioni dove Milano abita: nelle case e nei cortili, soprattutto oltre la circonvalla. Mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="promessa-titolo">
+</section>"""),
+("promessa", f"""<section class="sezione foglio" aria-labelledby="promessa-titolo">
 <div class="contenitore due-colonne">
 <h2 class="titolo" id="promessa-titolo">La promessa</h2>
 <div>
@@ -258,21 +276,21 @@ f"""<section class="sezione foglio" aria-labelledby="promessa-titolo">
 <p class="attacco">Non stiamo con la Milano vetrina: quella «da bere», quella che «non si ferma», quella delle liste all'ingresso. Stiamo con la Milano che torna a casa, accende la luce e invita i vicini.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="nome-titolo">
+</section>"""),
+("nome", f"""<section class="sezione foglio" aria-labelledby="nome-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="nome-titolo">Il nome e il segno</h2>
 <img class="segno-grande" src="../assets/segno.svg" width="140" height="107" alt="">
 </div>
 <div>
-<p class="attacco">Föraloop si dice fö-ra-lup. Föra in milanese vuol dire «fuori», loop è il giro.</p>
+<p class="attacco">Föraloop si dice fö-ra-lup <span class="ipa" lang="und-fonipa">/føraˈlup/</span>. Föra in milanese vuol dire «fuori», loop è il giro.</p>
 <p>In inglese <i lang="en">out of the loop</i> è chi sta fuori dal giro. Noi stiamo fuori dagli anelli della città e dai giri di persone che si conoscono già, e teniamo la porta aperta. Dove la ö non si può scrivere, il nome diventa foraloop.</p>
 <p>Il segno è una spia: un cerchio con la luce fuori, come quella della fermata prenotata sulla 90-91. Il cerchio è il giro, la luce siamo noi che scendiamo.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="oltre-titolo">
+</section>"""),
+("oltre", f"""<section class="sezione foglio" aria-labelledby="oltre-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="oltre-titolo">Oltre la circonvalla</h2>
@@ -289,8 +307,8 @@ f"""<section class="sezione foglio" aria-labelledby="oltre-titolo">
 <p class="dopo-elenco">Per noi «oltre la circonvalla» vuol dire questo: il punto dove la città ha sempre scavalcato i suoi confini. Le serate stanno quasi sempre lì, e quando una casa sta dentro lo diciamo.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="verbi-titolo">
+</section>"""),
+("verbi", f"""<section class="sezione foglio" aria-labelledby="verbi-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="verbi-titolo">Tre verbi</h2>
@@ -302,8 +320,8 @@ f"""<section class="sezione foglio" aria-labelledby="verbi-titolo">
 <div><dt>Fare</dt><dd>La concretezza milanese: si dice cosa, dove, quando e quanto costa, e poi lo si fa bene.</dd><dd class="come"><b>Come si vede.</b> Avvisi chiari, orari rispettati, crediti per tutti. Nessuna produzione parte senza il compenso coperto per chi ci lavora.</dd></div>
 </dl>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="diventa-titolo">
+</section>"""),
+("diventa", f"""<section class="sezione foglio" aria-labelledby="diventa-titolo">
 <div class="contenitore due-colonne">
 <h2 class="titolo" id="diventa-titolo">Milanesi si diventa</h2>
 <div>
@@ -312,8 +330,8 @@ f"""<section class="sezione foglio" aria-labelledby="diventa-titolo">
 <p>Da noi chi arriva da fuori è un Non residente: milanesi non si nasce, si diventa abitandoci.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="voce-titolo">
+</section>"""),
+("voce", f"""<section class="sezione foglio" aria-labelledby="voce-titolo">
 <div class="contenitore due-colonne">
 <h2 class="titolo" id="voce-titolo">Come parliamo</h2>
 <div>
@@ -321,8 +339,8 @@ f"""<section class="sezione foglio" aria-labelledby="voce-titolo">
 <p>Eleganti e alla mano, ambiziosi senza tirarsela, ironici con chi comanda e teneri con chi abita. Prima le informazioni, poi il resto: il numero esatto al posto dell'aggettivo.</p>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione foglio" aria-labelledby="tramonto-titolo">
+</section>"""),
+("tramonto", f"""<section class="sezione foglio" aria-labelledby="tramonto-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="tramonto-titolo">L'ora del tramonto</h2>
@@ -336,20 +354,20 @@ f"""<section class="sezione foglio" aria-labelledby="tramonto-titolo">
 <p class="nota">Ore calcolate per Milano (45,46 N, 9,19 E) con le formule solari della NOAA: dalle effemeridi ufficiali possono scostarsi di un minuto.</p>
 </div>
 </div>
-</section>""") + "\n" + piede("../")
+</section>""")) + "\n" + piede("../")
 
 # ── Cosa facciamo: l'anello resta fermo, la spia gira e si ferma sulla tappa che stai leggendo ──
 def sul_giro(raggio, k, n=5, centro=220):
     angolo = math.radians(360 / n * k)
     return round(centro + raggio * math.sin(angolo), 1), round(centro - raggio * math.cos(angolo), 1)
 
-# Le fermate stanno fuori dall'anello, con il numero dentro; si accendono quando la spia ci passa sopra
-FERMATE_SVG = "".join(f'<g class="percorso-fermata"><circle cx="{x}" cy="{y}" r="20"/><text x="{x}" y="{y}" dominant-baseline="central">{k + 1}</text></g>'
-                      for k, (x, y) in enumerate(sul_giro(186, k) for k in range(5)))
+# I numeri stanno fuori dall'anello, sulla strada della spia: si accendono quando la spia ci passa sotto
+NUMERI_SVG = "".join(f'<text x="{x}" y="{y}" dominant-baseline="central">{k + 1}</text>'
+                     for k, (x, y) in enumerate(sul_giro(186, k) for k in range(5)))
 PERCORSO = f"""<svg viewBox="0 0 440 440" focusable="false">
 <circle cx="220" cy="220" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
-<g class="percorso-spia"><circle cx="220" cy="34" r="13" fill="{ARANCIO}"/></g>
-<g class="percorso-fermate" font-family="Geist Mono, monospace" font-weight="500" font-size="21" text-anchor="middle">{FERMATE_SVG}</g>
+<g class="percorso-spia"><circle cx="220" cy="34" r="17" fill="{ARANCIO}"/></g>
+<g class="percorso-numeri" font-family="Geist Mono, monospace" font-weight="500" font-size="22" fill="#2340A8" text-anchor="middle">{NUMERI_SVG}</g>
 </svg>"""
 
 ATTIVITA = [
@@ -376,7 +394,10 @@ def tappa(n, slug, titolo, attacco, dettagli):
     return (f'<li class="tappa" id="{slug}"><p class="tappa-numero" aria-hidden="true">{n}</p>'
             f'<h2>{titolo}</h2><p class="tappa-attacco">{attacco}</p><dl class="tappa-dettagli">{righe}</dl></li>')
 
-TAPPE_HTML = "\n".join(tappa(n, *voce) for n, voce in enumerate(ATTIVITA, 1))
+# Tra una tappa e l'altra passa una fascia lieve, ogni volta nel verso opposto (la prima, sopra l'elenco, va dritta)
+TAPPE_HTML = "\n".join(
+    (f'<li class="fascia-tappa" aria-hidden="true">{fascia(inversa=n % 2 == 0, lieve=True)}</li>\n' if n > 1 else "") + tappa(n, *voce)
+    for n, voce in enumerate(ATTIVITA, 1))
 
 COSA_FACCIAMO = testa(
     "Cosa facciamo: feste, spettacoli e laboratori · Föraloop",
@@ -388,6 +409,8 @@ COSA_FACCIAMO = testa(
 <p class="testa-attacco">Cinque modi di aprire una porta, che si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
 </div>
 </section>
+
+{fascia(lieve=True)}
 
 <section class="percorso" data-percorso aria-label="Le cinque attività">
 <div class="contenitore percorso-griglia">
@@ -401,23 +424,30 @@ COSA_FACCIAMO = testa(
 </div>
 </section>
 
+{fascia(inversa=True, lieve=True)}
+
 <nav class="prossima" aria-label="Pagina successiva">
 <a class="contenitore prossima-link" href="../entra-nel-giro/"><span class="prossima-etichetta">Prossima fermata</span><span class="prossima-nome">Entra nel giro</span></a>
 </nav>
 """ + piede("../")
 
-# ── Entra nel giro: tre porte, poi le cinque attività e l'Ordine del giorno ──
+# ── Entra nel giro: il titolo dentro il giro, con la spia che gira da sola; poi tre porte ──
+GIRO_TITOLO = f"""<svg class="giro-anello" viewBox="0 0 440 440" aria-hidden="true" focusable="false">
+<circle cx="220" cy="220" r="170" fill="none" stroke="{ROSSO}" stroke-width="24"/>
+<g class="giro-pallina"><circle cx="220" cy="16" r="14" fill="{ARANCIO}"/></g>
+</svg>"""
+
 ENTRA = testa(
     "Entra nel giro: vieni, proponiti o apri casa · Föraloop",
     "Come entrare nel giro di Föraloop: vieni a una serata con l'invito, proponiti se suoni, reciti, scrivi o fotografi, oppure apri la tua casa a Milano.",
-    "/entra-nel-giro/", r="../", attiva="entra-nel-giro", interna=True, fogli=True, ordine_qui=True) + impila(
-f"""<section class="testa-pagina foglio">
+    "/entra-nel-giro/", r="../", attiva="entra-nel-giro", interna=True, fogli=True) + impila(
+("", f"""<section class="testa-pagina foglio testa-giro">
 <div class="contenitore">
-<h1 class="testa-titolo">Entra nel giro</h1>
+<div class="giro-titolo">{GIRO_TITOLO}<h1 class="testa-titolo">Entra nel giro</h1></div>
 <p class="testa-attacco">Si entra da più porte, e si aprono tutte con una mail.</p>
 </div>
-</section>""",
-f"""<section class="sezione porta foglio" id="vieni" aria-labelledby="vieni-titolo">
+</section>"""),
+("vieni", f"""<section class="sezione porta foglio" aria-labelledby="vieni-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="vieni-titolo">Vieni</h2>
@@ -430,11 +460,11 @@ f"""<section class="sezione porta foglio" id="vieni" aria-labelledby="vieni-tito
 <li><span class="passo">Fermata prenotata</span><h3>Suoni al citofono</h3><p>Qualche giorno prima arriva l'indirizzo, in privato. Sì, sali.</p></li>
 </ol>
 <p>In pubblico diciamo il quartiere, mai la via.</p>
-<a class="bottone" href="#ordine-del-giorno">Iscriviti all'Ordine del giorno</a>
+<a class="bottone" href="../ordine-del-giorno/">Iscriviti all'Ordine del giorno</a>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione porta foglio" id="proponiti" aria-labelledby="proponiti-titolo">
+</section>"""),
+("proponiti", f"""<section class="sezione porta foglio" aria-labelledby="proponiti-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="proponiti-titolo">Proponiti</h2>
@@ -450,8 +480,8 @@ f"""<section class="sezione porta foglio" id="proponiti" aria-labelledby="propon
 <a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Mi%20propongo">Mandaci due righe e un link</a>
 </div>
 </div>
-</section>""",
-f"""<section class="sezione porta foglio" id="apri-casa" aria-labelledby="casa-titolo">
+</section>"""),
+("apri-casa", f"""<section class="sezione porta foglio" aria-labelledby="casa-titolo">
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="casa-titolo">Apri casa</h2>
@@ -469,14 +499,57 @@ f"""<section class="sezione porta foglio" id="apri-casa" aria-labelledby="casa-t
 <a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a>
 </div>
 </div>
-</section>""",
-f"""<section class="chiusura foglio foglio--breve" aria-label="Cosa facciamo e contatti">
-<div class="contenitore chiusura-doppia">
-<div><p>Cinque modi di aprire una porta.</p><a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a></div>
-<div><p>Hai una domanda? Rispondiamo a tutti.</p><a class="bottone bottone-vuoto" href="mailto:{EMAIL}">Scrivici</a></div>
+</section>"""),
+("", f"""<section class="chiusura foglio foglio--breve" aria-label="Cosa facciamo">
+<div class="contenitore">
+<p>Cinque modi di aprire una porta.</p>
+<a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a>
 </div>
-</section>""",
-ordine("../", foglio=True)) + "\n" + piede("../")
+</section>""")) + "\n" + piede("../")
+
+# ── Ordine del giorno: la pagina blu dove confluiscono tutte le iscrizioni ──
+ORDINE_PAGINA = testa(
+    "Ordine del giorno · Newsletter di eventi a Milano · Föraloop",
+    "Una mail al mese con la prossima serata, una fermata e un disco milanese. Chi è iscritto riceve l'invito alle feste di Föraloop. Si esce in un clic.",
+    "/ordine-del-giorno/", r="../", interna=True, ordine_qui=True, blu=True) + f"""
+<section class="sezione sezione-blu pagina-ordine" id="ordine-del-giorno" aria-labelledby="odg-titolo">
+<div class="contenitore">
+<h1 class="testa-titolo" id="odg-titolo">Ordine del giorno</h1>
+<div class="due-colonne">
+<div>
+<p class="testa-attacco">La newsletter da cui arriva l'invito alle serate.</p>
+<p>Una mail al mese con la prossima serata, una fermata e un disco milanese, più l'invito quando c'è una serata. Ti cancelli con un clic.</p>
+<p class="nota">Come usiamo i tuoi dati: <a href="../privacy/">privacy</a>.</p>
+</div>
+<!-- Quando Brevo è pronto, qui va il suo modulo con gli stessi tre campi e la doppia conferma -->
+<form class="modulo" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
+<div class="campo"><label for="odg-nome">Nome</label><input id="odg-nome" name="nome" autocomplete="given-name" required></div>
+<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="email" type="email" autocomplete="email" required></div>
+<div class="campo"><label for="odg-come">Come ci hai conosciuto</label>
+<select id="odg-come" name="come ci hai conosciuto">
+<option value="">Scegli una risposta</option>
+<option>Instagram</option>
+<option>Da un amico o un'amica</option>
+<option>Da una locandina</option>
+<option>In un altro modo</option>
+</select></div>
+<button class="bottone" type="submit">Iscriviti</button>
+<p class="nota">Il pulsante apre una mail già scritta a {EMAIL}: inviala e ti aggiungiamo noi.</p>
+<p class="esito" role="status"></p>
+</form>
+</div>
+</div>
+</section>
+
+<section class="sezione sezione-blu domanda" aria-label="Contatti">
+<div class="contenitore">
+<div class="domanda-riga">
+<p>Hai una domanda? Rispondiamo a tutti.</p>
+<a class="bottone" href="mailto:{EMAIL}">Scrivici</a>
+</div>
+</div>
+</section>
+""" + piede("../")
 
 # ── Citofono: il link in bio ──
 CITOFONO = testa(
@@ -488,7 +561,7 @@ CITOFONO = testa(
 <h1 class="sali">Sì, sali.</h1>
 <p class="citofono-serata"><span class="spia-viva" aria-hidden="true"></span><span>Feste, concerti e piccole produzioni nelle case di Milano.</span></p>
 <ul class="citofono-lista">
-<li><a class="primo" href="../#ordine-del-giorno">Iscriviti all'Ordine del giorno</a></li>
+<li><a class="primo" href="../ordine-del-giorno/">Iscriviti all'Ordine del giorno</a></li>
 <li><a href="../chi-siamo/">Chi siamo</a></li>
 <li><a href="../cosa-facciamo/">Cosa facciamo</a></li>
 <li><a href="../entra-nel-giro/">Entra nel giro</a></li>
@@ -554,7 +627,7 @@ ERRORE = testa(
 """ + piede("/")
 
 for rel, html in [("index.html", HOME), ("chi-siamo/index.html", CHI_SIAMO), ("cosa-facciamo/index.html", COSA_FACCIAMO),
-                  ("entra-nel-giro/index.html", ENTRA), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
+                  ("entra-nel-giro/index.html", ENTRA), ("ordine-del-giorno/index.html", ORDINE_PAGINA), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
                   ("cookie/index.html", COOKIE), ("404.html", ERRORE)]:
     (SITO / rel).parent.mkdir(parents=True, exist_ok=True)
     (SITO / rel).write_text(html, encoding="utf-8")
@@ -563,6 +636,6 @@ for rel, html in [("index.html", HOME), ("chi-siamo/index.html", CHI_SIAMO), ("c
 (SITO / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in ["/", "/chi-siamo/", "/cosa-facciamo/", "/entra-nel-giro/"])
+    + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in ["/", "/chi-siamo/", "/cosa-facciamo/", "/entra-nel-giro/", "/ordine-del-giorno/"])
     + '</urlset>\n')
 print("pagine generate")
