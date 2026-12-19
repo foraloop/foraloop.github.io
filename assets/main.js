@@ -9,15 +9,6 @@
   // Data di oggi a Milano, come "AAAA-MM-GG"
   const oggi = new Intl.DateTimeFormat('en-CA', { timeZone: ROMA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
-  // ── Testata: il logo piccolo compare quando quello grande esce dallo schermo ──
-  const testata = d.querySelector('.testata');
-  const marchio = d.querySelector('.apertura-marchio');
-  if (testata && marchio && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([voce]) => testata.classList.toggle('is-giu', !voce.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(marchio);
-  } else if (testata) {
-    testata.classList.add('is-giu');
-  }
-
   // ── Menu su telefono ──
   const apri = d.querySelector('.menu-apri');
   const menu = d.getElementById('menu');
@@ -133,7 +124,6 @@
     const spia = percorso.querySelector('.percorso-spia');
     const nome = percorso.querySelector('.percorso-nome');
     const tappe = [...percorso.querySelectorAll('.tappa')];
-    const fermate = [...percorso.querySelectorAll('.percorso-fermata')];
     const passo = 360 / tappe.length;
     let attiva = -1, attesa = false;
     const segui = () => {
@@ -149,7 +139,6 @@
       }
       if (fermo) pos = Math.round(pos);
       spia.style.transform = `rotate(${(pos * passo).toFixed(2)}deg)`;
-      fermate.forEach((f, k) => f.classList.toggle('is-accesa', Math.abs(pos - k) < 0.25));
       const ora = Math.round(pos);
       if (ora !== attiva) {
         attiva = ora;
