@@ -7,7 +7,7 @@ Il sito di Föraloop: feste e concerti nelle case di Milano, quasi sempre oltre 
 ## Regole per chi ci mette mano
 
 - Il repository è pubblico: niente indirizzi delle case, numeri di telefono o altri dati personali, né nei file né nei messaggi dei commit.
-- Il sito non usa cookie né servizi esterni: font, logo e script stanno in `assets/`.
+- Il sito non usa cookie e non carica servizi esterni: font, logo e script stanno in `assets/`. Solo il modulo dell'Ordine del giorno, quando lo invii, manda l'email a Brevo (codice «HTML semplice», senza script né captcha).
 
 ## Come è fatto
 

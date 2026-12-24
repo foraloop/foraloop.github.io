@@ -11,6 +11,8 @@ BOZZA = True            # finché è True le pagine non vengono indicizzate
 ROSSO, ARANCIO = "#A75154", "#FF6C2F"
 BURRO = "#F4E8C1"
 EMAIL = "citofono@foraloop.it"
+# Indirizzo del modulo «Ordine del giorno · sito» su Brevo (codice HTML semplice): riceve solo EMAIL, con la doppia conferma
+BREVO_AZIONE = "https://c218a87f.sibforms.com/serve/MUIFAIf2YIsLT84yVZgPu0O7SIc5DhGHPHWulKUu4QF0MJDB_esYqpFtQech1XlD-99f8gQiLTSCJg-_NGLXKBRHsQZb4OEH9rKCMpo8B4uIhTFuajbGnKqRHEdorGYm6aMfa0XyJP9h1Jm0c4y6CgyWBtXCg7CgL2PV3Hou04LJqikIcZRZ0NYztOSSx6i7eZNM91UFlACVhL8jow=="
 INSTAGRAM = "https://www.instagram.com/foraloop.mi/"
 
 # ── File del marchio ricavati dal logo ufficiale, senza toccarne la geometria ──
@@ -519,23 +521,16 @@ ORDINE_PAGINA = testa(
 <div>
 <p class="testa-attacco">La newsletter da cui arriva l'invito alle serate.</p>
 <p>Una mail al mese con la prossima serata, una fermata e un disco milanese, più l'invito quando c'è una serata. Ti cancelli con un clic.</p>
-<p class="nota">Come usiamo i tuoi dati: <a href="../privacy/">privacy</a>.</p>
+<p class="nota">Come trattiamo i dati: <a href="../privacy/">privacy</a>.</p>
 </div>
-<!-- Quando Brevo è pronto, qui va il suo modulo con gli stessi tre campi e la doppia conferma -->
-<form class="modulo" data-iscrizione action="mailto:{EMAIL}?subject=Ordine%20del%20giorno" method="post" enctype="text/plain">
-<div class="campo"><label for="odg-nome">Nome</label><input id="odg-nome" name="nome" autocomplete="given-name" required></div>
-<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="email" type="email" autocomplete="email" required></div>
-<div class="campo"><label for="odg-come">Come ci hai conosciuto</label>
-<select id="odg-come" name="come ci hai conosciuto">
-<option value="">Scegli una risposta</option>
-<option>Instagram</option>
-<option>Da un amico o un'amica</option>
-<option>Da una locandina</option>
-<option>In un altro modo</option>
-</select></div>
+<form class="modulo" action="{BREVO_AZIONE}" method="post">
+<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="EMAIL" type="email" autocomplete="email" required></div>
+<label class="consenso"><input type="checkbox" required><span>Voglio ricevere l'Ordine del giorno e gli inviti di Föraloop. Mi cancello quando voglio.</span></label>
+<input class="trappola" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="locale" value="it">
+<input type="hidden" name="html_type" value="simple">
 <button class="bottone" type="submit">Iscriviti</button>
-<p class="nota">Il pulsante apre una mail già scritta a {EMAIL}: inviala e ti aggiungiamo noi.</p>
-<p class="esito" role="status"></p>
+<p class="nota">Ti mandiamo una mail per confermare: senza conferma non ti iscriviamo. Le mail partono da Brevo, che tratta i dati per nostro conto.</p>
 </form>
 </div>
 </div>
@@ -550,6 +545,35 @@ ORDINE_PAGINA = testa(
 </div>
 </section>
 """ + piede("../")
+
+# ── Le due pagine dove Brevo rimanda: dopo l'invio del modulo e dopo il clic nella mail di conferma ──
+MANCA_UN_CLIC = testa(
+    "Manca un clic · Ordine del giorno · Föraloop",
+    "Ti abbiamo scritto: apri la mail e conferma l'iscrizione all'Ordine del giorno.",
+    "/ordine-del-giorno/manca-un-clic/", r="../../", indicizza=False, interna=True, blu=True) + f"""
+<section class="sezione sezione-blu pagina-ordine arrivo" aria-labelledby="clic-titolo">
+<div class="contenitore arrivo-testo">
+<h1 class="testa-titolo" id="clic-titolo">Manca un clic</h1>
+<p class="testa-attacco">Ti abbiamo scritto da {EMAIL}.</p>
+<p>Apri la mail e premi «Sì, mi iscrivo»: senza quel clic non ti iscriviamo. Se non la trovi entro qualche minuto, guarda nello spam o tra le promozioni.</p>
+<p><a class="bottone" href="../../">Torna al portone</a></p>
+</div>
+</section>
+""" + piede("../../")
+
+SEI_DENTRO = testa(
+    "Sei dentro · Ordine del giorno · Föraloop",
+    "Iscrizione all'Ordine del giorno confermata: l'invito alle serate arriva da lì.",
+    "/ordine-del-giorno/sei-dentro/", r="../../", indicizza=False, interna=True, blu=True) + f"""
+<section class="sezione sezione-blu pagina-ordine arrivo" aria-labelledby="dentro-titolo">
+<div class="contenitore arrivo-testo">
+<h1 class="testa-titolo" id="dentro-titolo">Sei dentro</h1>
+<p class="testa-attacco">Iscrizione confermata: sei nell'Ordine del giorno.</p>
+<p>Tra poco ti arriva la mail di benvenuto con quello che c'è da sapere. L'invito alle serate arriva da lì.</p>
+<p>Intanto puoi leggere <a href="../../chi-siamo/">chi siamo</a> e <a href="../../cosa-facciamo/">cosa facciamo</a>, o seguirci su <a href="{INSTAGRAM}">Instagram</a>.</p>
+</div>
+</section>
+""" + piede("../../")
 
 # ── Citofono: il link in bio ──
 CITOFONO = testa(
@@ -573,7 +597,7 @@ CITOFONO = testa(
 
 PRIVACY = testa(
     "Privacy · Föraloop",
-    "Come Föraloop tratta i dati di chi visita il sito, scrive una mail o si iscrive all'Ordine del giorno.",
+    "Come Föraloop tratta i dati di chi visita il sito, scrive una mail o si iscrive all'Ordine del giorno con Brevo.",
     "/privacy/", r="../", indicizza=False) + f"""
 <section class="pagina">
 <div class="contenitore articolo">
@@ -588,7 +612,8 @@ PRIVACY = testa(
 <h3>Chi ci scrive</h3>
 <p>Se ci scrivi una mail, usiamo il tuo indirizzo e quello che ci racconti solo per risponderti. La posta è ospitata da OVHcloud, in Europa.</p>
 <h3>Chi si iscrive all'Ordine del giorno</h3>
-<p>Chiediamo nome, email e come ci hai conosciuto, niente di più. Li usiamo per mandarti la newsletter e gli inviti alle serate. La base è il tuo consenso, che puoi ritirare quando vuoi con il link in fondo a ogni mail. [DA COMPLETARE quando è attivo Brevo: fornitore, sede, conservazione.]</p>
+<p>Chiediamo solo l'indirizzo email. Lo usiamo per mandarti l'Ordine del giorno e gli inviti alle serate. La base è il tuo consenso: dopo l'iscrizione ti mandiamo una mail per confermarlo, e puoi ritirarlo quando vuoi con il link in fondo a ogni mail.</p>
+<p>Per l'iscrizione e l'invio delle mail usiamo Brevo (Sendinblue SAS, con sede a Parigi), che tratta i dati per nostro conto come responsabile del trattamento. Oltre all'indirizzo, Brevo registra quando hai inviato il modulo e quando hai confermato l'iscrizione.</p>
 <p>Non chiediamo mai il tuo indirizzo di casa, e non vendiamo né cediamo i tuoi dati a nessuno.</p>
 <h2>Per quanto tempo</h2>
 <p>Le mail, finché servono a risponderti. I dati della newsletter, finché resti iscritto: quando ti cancelli li togliamo dalla lista. [DA VERIFICARE con il CSV]</p>
@@ -627,7 +652,8 @@ ERRORE = testa(
 """ + piede("/")
 
 for rel, html in [("index.html", HOME), ("chi-siamo/index.html", CHI_SIAMO), ("cosa-facciamo/index.html", COSA_FACCIAMO),
-                  ("entra-nel-giro/index.html", ENTRA), ("ordine-del-giorno/index.html", ORDINE_PAGINA), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
+                  ("entra-nel-giro/index.html", ENTRA), ("ordine-del-giorno/index.html", ORDINE_PAGINA), ("ordine-del-giorno/manca-un-clic/index.html", MANCA_UN_CLIC),
+                  ("ordine-del-giorno/sei-dentro/index.html", SEI_DENTRO), ("citofono/index.html", CITOFONO), ("privacy/index.html", PRIVACY),
                   ("cookie/index.html", COOKIE), ("404.html", ERRORE)]:
     (SITO / rel).parent.mkdir(parents=True, exist_ok=True)
     (SITO / rel).write_text(html, encoding="utf-8")
