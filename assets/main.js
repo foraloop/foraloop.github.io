@@ -172,16 +172,5 @@
     if (d.fonts) d.fonts.ready.then(sistema);
   }
 
-  // ── Iscrizione all'Ordine del giorno ──
-  // Finché il modulo di Brevo non è attivo, il pulsante apre una mail già scritta.
-  d.querySelectorAll('form[data-iscrizione]').forEach((modulo) => {
-    modulo.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const righe = ["Vorrei iscrivermi all'Ordine del giorno."];
-      new FormData(modulo).forEach((valore, nome) => { if (valore) righe.push(`${nome}: ${valore}`); });
-      location.href = 'mailto:citofono@foraloop.it?subject=' + encodeURIComponent('Ordine del giorno') + '&body=' + encodeURIComponent(righe.join('\n'));
-      const esito = modulo.querySelector('.esito');
-      if (esito) esito.textContent = 'Si è aperta una mail già scritta: inviala e ti aggiungiamo noi.';
-    });
-  });
+  // L'iscrizione all'Ordine del giorno va direttamente a Brevo: il modulo non ha bisogno di script.
 })();

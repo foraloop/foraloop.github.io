@@ -148,6 +148,19 @@ input::placeholder{color:var(--blu);opacity:.55}
 .sezione-blu input::placeholder{color:var(--burro)}
 .sezione-blu option{color:var(--blu);background:var(--burro)}
 .modulo{display:grid;gap:18px;max-width:34rem}
+/* La casella del consenso: quando la spunti si accende la spia */
+.consenso{display:flex;align-items:flex-start;gap:12px;font:400 15px/1.45 var(--serif);cursor:pointer}
+.consenso input{flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;display:grid;place-content:center;cursor:pointer}
+.consenso input::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--arancio);transform:scale(0);transition:transform .15s}
+.consenso input:checked::before{transform:scale(1)}
+.consenso input:focus-visible{outline:3px solid var(--arancio);outline-offset:2px}
+/* Il campo che solo i robot compilano: Brevo scarta l'iscrizione se è pieno */
+.trappola{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.arrivo{min-height:calc(100svh - var(--testata) - 220px);display:flex;align-items:center}
+.arrivo>.contenitore{width:100%}
+.arrivo-testo>p{max-width:40rem}
+/* nelle pagine blu anche sotto il piè di pagina resta blu */
+html:has(body.pagina-blu){background:var(--blu)}
 .modulo .bottone{justify-self:start}
 
 /* ── Pagine di sezione: un titolo grande, poi il racconto ── */
