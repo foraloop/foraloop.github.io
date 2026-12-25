@@ -618,7 +618,7 @@ PRIVACY = testa(
 <section class="pagina">
 <div class="contenitore articolo">
 <h1>Privacy</h1>
-<p class="data-agg">Ultimo aggiornamento: [DATA DI PUBBLICAZIONE]</p>
+<p class="data-agg">Ultimo aggiornamento: 25 dicembre 2026</p>
 <p>Questa pagina spiega quali dati raccogliamo, perché e per quanto tempo, come chiede il Regolamento europeo 2016/679 (GDPR).</p>
 <h2>Chi è il titolare</h2>
 <p>Il titolare del trattamento è Alessandro Zosi, fondatore di Föraloop. Per qualsiasi richiesta: <a href="mailto:{EMAIL}">{EMAIL}</a>. Quando l'associazione sarà costituita, il titolare diventerà l'associazione e questa pagina sarà aggiornata.</p>
@@ -632,7 +632,7 @@ PRIVACY = testa(
 <p>Per l'iscrizione e l'invio delle mail usiamo Brevo (Sendinblue SAS, con sede a Parigi), che tratta i dati per nostro conto come responsabile del trattamento. Oltre all'indirizzo, Brevo registra quando hai inviato il modulo e quando hai confermato l'iscrizione.</p>
 <p>Non chiediamo mai il tuo indirizzo di casa, e non vendiamo né cediamo i tuoi dati a nessuno.</p>
 <h2>Per quanto tempo</h2>
-<p>Le mail, finché servono a risponderti. I dati della newsletter, finché resti iscritto: quando ti cancelli li togliamo dalla lista. [DA VERIFICARE con il CSV]</p>
+<p>Le mail, finché servono a risponderti. I dati della newsletter, finché resti iscritto: quando ti cancelli li togliamo dalla lista.</p>
 <h2>I tuoi diritti</h2>
 <p>Puoi chiederci di vedere, correggere o cancellare i tuoi dati, di limitarne l'uso o di riceverli in un formato leggibile, scrivendo a <a href="mailto:{EMAIL}">{EMAIL}</a>. Se pensi che li trattiamo in modo scorretto, puoi rivolgerti al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
 </div>
@@ -646,7 +646,7 @@ COOKIE = testa(
 <section class="pagina">
 <div class="contenitore articolo">
 <h1>Cookie</h1>
-<p class="data-agg">Ultimo aggiornamento: [DATA DI PUBBLICAZIONE]</p>
+<p class="data-agg">Ultimo aggiornamento: 25 dicembre 2026</p>
 <p>Questo sito non usa cookie: né tecnici, né di statistica, né di profilazione. Non ci sono strumenti di tracciamento, pubblicità o contenuti incorporati da altri siti, e i caratteri sono caricati dal sito stesso. Per questo non trovi il banner.</p>
 <p>Se un giorno aggiungeremo qualcosa che usa cookie non tecnici, come statistiche o video incorporati, prima te lo chiederemo con un banner e lo scriveremo qui.</p>
 <p>Per tutto il resto vale la pagina sulla <a href="../privacy/">privacy</a>.</p>
