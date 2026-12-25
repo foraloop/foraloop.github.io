@@ -48,6 +48,6 @@ def impacchetta(rel, nome):
 PAGINE = [("index.html", "home"), ("chi-siamo/index.html", "chi-siamo"), ("cosa-facciamo/index.html", "cosa-facciamo"),
           ("entra-nel-giro/index.html", "entra-nel-giro"),
           ("ordine-del-giorno/index.html", "ordine-del-giorno"), ("citofono/index.html", "citofono")]
-for rel, nome in [(rel, f"foraloop-{nome}-bozza-6.html") for rel, nome in PAGINE]:
+for rel, nome in [(rel, f"foraloop-{nome}-bozza-7.html") for rel, nome in PAGINE]:
     p = impacchetta(rel, nome)
     print(p, p.stat().st_size)

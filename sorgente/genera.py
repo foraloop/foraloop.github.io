@@ -60,11 +60,14 @@ ORG = {
 # ── Pezzi comuni ──
 # Le pagine del menu, ciascuna con le sue sezioni per la tendina
 VOCI = [
+    ("citofono", "Citofono", []),
     ("chi-siamo", "Chi siamo", [("promessa", "La promessa"), ("nome", "Il nome e il segno"), ("oltre", "Oltre la circonvalla"),
                                 ("verbi", "Tre verbi"), ("diventa", "Milanesi si diventa"), ("voce", "Come parliamo"),
-                                ("tramonto", "L'ora del tramonto")]),
+                                ("tramonto", "L'ora del tramonto"), ("nove-modi", "Nove modi di aprire una porta")]),
     ("cosa-facciamo", "Cosa facciamo", [("uso-abitativo", "Uso abitativo"), ("varie-ed-eventuali", "Varie ed eventuali"),
                                         ("cambio-lato", "Cambio lato"), ("parete-d-ascolto", "Parete d'ascolto"),
+                                        ("fuori-porta", "Fuori porta"), ("fermata-prenotata", "Fermata prenotata"),
+                                        ("non-residenti", "Non residenti"), ("il-verbale", "Il Verbale"),
                                         ("archivio-delle-stanze", "Archivio delle stanze")]),
     ("entra-nel-giro", "Entra nel giro", [("vieni", "Vieni"), ("proponiti", "Proponiti"), ("apri-casa", "Apri casa")]),
 ]
@@ -72,7 +75,8 @@ VOCI = [
 def voce_menu(r, slug, nome, sezioni, attiva):
     corrente = ' aria-current="page"' if slug == attiva else ""
     sotto = "".join(f'<li><a href="{r}{slug}/#{ancora}">{titolo}</a></li>' for ancora, titolo in sezioni)
-    return f'<div class="menu-voce"><a class="menu-pagina" href="{r}{slug}/"{corrente}>{nome}</a><ul class="tendina">{sotto}</ul></div>'
+    tendina = f'<ul class="tendina">{sotto}</ul>' if sotto else ""
+    return f'<div class="menu-voce"><a class="menu-pagina" href="{r}{slug}/"{corrente}>{nome}</a>{tendina}</div>'
 
 def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", interna=False, fogli=False, ordine_qui=False, blu=False):
     robots = '<meta name="robots" content="noindex">\n' if (BOZZA or not indicizza) else ""
@@ -90,6 +94,7 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", inte
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {robots}<link rel="canonical" href="{BASE}{path}">
+<link rel="icon" type="image/svg+xml" href="{r}assets/segno.svg">
 <link rel="icon" type="image/png" sizes="16x16" href="{r}favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="{r}favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="{r}favicon-48.png">
@@ -120,7 +125,7 @@ def testa(title, desc, path, r="./", casa=False, indicizza=True, attiva="", inte
 """
 
 def piede(r="./"):
-    pagine = ("".join(f'<li><a href="{r}{slug}/">{nome}</a></li>' for slug, nome, _ in VOCI)
+    pagine = ("".join(f'<li><a href="{r}{slug}/">{nome}</a></li>' for slug, nome, _ in VOCI if slug != "citofono")
               + f'<li><a href="{r}ordine-del-giorno/">Ordine del giorno</a></li>')
     return f"""</main>
 <footer class="piede">
@@ -140,7 +145,7 @@ def piede(r="./"):
 </div>
 <div>
 <p>Il sito</p>
-<ul><li><a href="{r}citofono/">Citofono</a></li><li><a href="{r}privacy/">Privacy</a></li><li><a href="{r}cookie/">Cookie</a></li></ul>
+<ul><li><a href="{r}privacy/">Privacy</a></li><li><a href="{r}cookie/">Cookie</a></li></ul>
 </div>
 <img class="piede-segno" src="{r}assets/segno-burro.svg" width="140" height="107" alt="">
 </div>
@@ -159,10 +164,10 @@ FASCIA = "".join(f"<li>{q}</li>" for q in QUARTIERI)
 # ── Home: il marchio, poi le sezioni divise dalle fasce dei quartieri ──
 FASCIA_INVERSA = "".join(f"<li>{q}</li>" for q in reversed(QUARTIERI))
 
-def fascia(inversa=False, lieve=False, etichetta=""):
-    """Una fascia dei quartieri. Scorre con la pagina; quella inversa va nel verso opposto. Le lievi dividono le sezioni delle pagine interne."""
+def fascia(inversa=False, etichetta=""):
+    """Una fascia dei quartieri. Scorre con la pagina; quella inversa va nel verso opposto."""
     lista = FASCIA_INVERSA if inversa else FASCIA
-    classi = "fascia" + (" fascia--inversa" if inversa else "") + (" fascia--lieve" if lieve else "")
+    classi = "fascia" + (" fascia--inversa" if inversa else "")
     dato = 'data-fascia="inversa"' if inversa else "data-fascia"
     if etichetta:
         return f'<div class="{classi}" {dato} role="img" aria-label="{etichetta}"><div class="fascia-binario" aria-hidden="true"><ul>{lista}</ul><ul>{lista}</ul></div></div>'
@@ -174,12 +179,21 @@ def impila(*fogli):
     pezzi = []
     for i, (ancora, foglio) in enumerate(fogli):
         if i:
-            pezzi.append(fascia(inversa=bool((i - 1) % 2), lieve=True))
+            pezzi.append(fascia(inversa=bool((i - 1) % 2)))
         attributo = f' id="{ancora}"' if ancora else ""
         pezzi.append(f'<span class="ancora"{attributo} aria-hidden="true"></span>\n{foglio}')
     return '<div class="fogli">\n' + "\n".join(pezzi) + "\n</div>"
 
 FASCIA_APERTURA = fascia(etichetta="Quartieri di Milano: " + ", ".join(QUARTIERI))
+
+def citofono_lista(r):
+    """I quattro pulsanti del citofono, uguali in home e nella pagina dedicata."""
+    return f'''<ul class="citofono-lista">
+<li><a class="primo" href="{r}ordine-del-giorno/">Iscriviti all'Ordine del giorno</a></li>
+<li><a href="{r}cosa-facciamo/">Nove modi di aprire una porta</a></li>
+<li><a href="{r}entra-nel-giro/">Entra nel giro</a></li>
+<li><a href="{INSTAGRAM}">Instagram</a></li>
+</ul>'''
 
 HOME = testa(
     "Föraloop (foraloop) · Feste e concerti in casa a Milano",
@@ -203,22 +217,13 @@ HOME = testa(
 
 {fascia(inversa=True)}
 
-<section class="sezione" id="chi-siamo" aria-labelledby="chi-titolo">
+<section class="sezione" id="citofono" aria-labelledby="citofono-titolo">
 <div class="contenitore due-colonne">
 <div>
-<h2 class="titolo" id="chi-titolo">Chi siamo</h2>
-<p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
+<h2 class="titolo" id="citofono-titolo">Citofono</h2>
+<p class="dichiarazione">Sì, sali.</p>
 </div>
-<div>
-<p class="attacco">Föraloop mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano. Ogni volta in una casa diversa, davanti a un pubblico che ascolta.</p>
-<p>Stiamo con la Milano che torna a casa, accende la luce e invita i vicini. Non con quella in vetrina, delle liste all'ingresso.</p>
-<dl class="valori">
-<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd></div>
-<div><dt>Aprire</dt><dd>Si entra anche da fuori, e anche da soli. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
-<div><dt>Fare</dt><dd>Diciamo cosa, dove, quando e quanto costa. Poi lo facciamo bene.</dd></div>
-</dl>
-<p class="avanti"><a class="bottone bottone-vuoto" href="chi-siamo/">Leggi chi siamo</a></p>
-</div>
+{citofono_lista("./")}
 </div>
 </section>
 
@@ -262,11 +267,19 @@ CHI_SIAMO = testa(
     "Föraloop è una casa di produzione culturale senza sede: porta feste, concerti e piccole produzioni nelle case di Milano, quasi sempre oltre la circonvalla.",
     "/chi-siamo/", r="../", attiva="chi-siamo", interna=True, fogli=True) + impila(
 ("", f"""<section class="testa-pagina foglio">
-<div class="contenitore">
+<div class="contenitore due-colonne">
+<div>
 <h1 class="testa-titolo">Chi siamo</h1>
-<div class="due-colonne">
 <p class="dichiarazione">Una casa di produzione senza sede. Entriamo nelle case.</p>
-<p class="testa-attacco">Föraloop porta feste, concerti e piccole produzioni dove Milano abita: nelle case e nei cortili, soprattutto oltre la circonvalla. Mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano.</p>
+</div>
+<div>
+<p class="attacco">Föraloop mette insieme chi suona, chi recita, chi scrive, chi fotografa e chi ha un posto da aprire, e li fa lavorare con persone che di solito non incontrano. Ogni volta in una casa diversa, davanti a un pubblico che ascolta.</p>
+<p>Stiamo con la Milano che torna a casa, accende la luce e invita i vicini. Non con quella in vetrina, delle liste all'ingresso.</p>
+<dl class="valori">
+<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd></div>
+<div><dt>Aprire</dt><dd>Si entra anche da fuori, e anche da soli. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd></div>
+<div><dt>Fare</dt><dd>Diciamo cosa, dove, quando e quanto costa. Poi lo facciamo bene.</dd></div>
+</dl>
 </div>
 </div>
 </section>"""),
@@ -275,7 +288,6 @@ CHI_SIAMO = testa(
 <h2 class="titolo" id="promessa-titolo">La promessa</h2>
 <div>
 <p class="promessa">Ti facciamo entrare dove Milano abita, non dove si mette in mostra: dietro un portone, su per una scala, in una stanza dove ascolti qualcuno di bravo e conosci qualcuno di nuovo.</p>
-<p class="attacco">Non stiamo con la Milano vetrina: quella «da bere», quella che «non si ferma», quella delle liste all'ingresso. Stiamo con la Milano che torna a casa, accende la luce e invita i vicini.</p>
 </div>
 </div>
 </section>"""),
@@ -314,12 +326,12 @@ CHI_SIAMO = testa(
 <div class="contenitore due-colonne">
 <div>
 <h2 class="titolo" id="verbi-titolo">Tre verbi</h2>
-<p>Tengono insieme tutto quello che facciamo.</p>
+<p>Abitare, aprire, fare: ecco come si vedono in quello che facciamo.</p>
 </div>
 <dl class="verbi">
-<div><dt>Abitare</dt><dd>La cultura si abita, non si consuma. Si sta vicini e si rispettano i vicini.</dd><dd class="come"><b>Come si vede.</b> Feste in casa e nei cortili. Alle 21:59 il volume scende.</dd></div>
-<div><dt>Aprire</dt><dd>Si entra da fuori. Chi arriva da un altro quartiere o da un altro paese porta qualcosa: non è un ospite di passaggio.</dd><dd class="come"><b>Come si vede.</b> Si entra anche da soli. Serate a quattro mani, quartieri raccontati da chi ci vive.</dd></div>
-<div><dt>Fare</dt><dd>La concretezza milanese: si dice cosa, dove, quando e quanto costa, e poi lo si fa bene.</dd><dd class="come"><b>Come si vede.</b> Avvisi chiari, orari rispettati, crediti per tutti. Nessuna produzione parte senza il compenso coperto per chi ci lavora.</dd></div>
+<div><dt>Abitare</dt><dd>Feste in casa e nei cortili. Alle 21:59 il volume scende.</dd></div>
+<div><dt>Aprire</dt><dd>Serate a quattro mani, quartieri raccontati da chi ci vive. La porta è aperta anche a chi viene da solo.</dd></div>
+<div><dt>Fare</dt><dd>Avvisi chiari, orari rispettati, crediti per tutti. Nessuna produzione parte senza il compenso coperto per chi ci lavora.</dd></div>
 </dl>
 </div>
 </section>"""),
@@ -356,22 +368,20 @@ CHI_SIAMO = testa(
 <p class="nota">Ore calcolate per Milano (45,46 N, 9,19 E) con le formule solari della NOAA: dalle effemeridi ufficiali possono scostarsi di un minuto.</p>
 </div>
 </div>
+</section>"""),
+("nove-modi", f"""<section class="chiusura foglio foglio--breve" aria-label="Cosa facciamo">
+<div class="contenitore">
+<p>Nove modi di aprire una porta.</p>
+<a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a>
+</div>
 </section>""")) + "\n" + piede("../")
 
 # ── Cosa facciamo: l'anello resta fermo, la spia gira e si ferma sulla tappa che stai leggendo ──
-def sul_giro(raggio, k, n=5, centro=220):
+def sul_giro(raggio, k, n, centro=220):
     angolo = math.radians(360 / n * k)
     return round(centro + raggio * math.sin(angolo), 1), round(centro - raggio * math.cos(angolo), 1)
 
-# I numeri stanno fuori dall'anello, sulla strada della spia: si accendono quando la spia ci passa sotto
-NUMERI_SVG = "".join(f'<text x="{x}" y="{y}" dominant-baseline="central">{k + 1}</text>'
-                     for k, (x, y) in enumerate(sul_giro(186, k) for k in range(5)))
-PERCORSO = f"""<svg viewBox="0 0 440 440" focusable="false">
-<circle cx="220" cy="220" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
-<g class="percorso-spia"><circle cx="220" cy="34" r="17" fill="{ARANCIO}"/></g>
-<g class="percorso-numeri" font-family="Geist Mono, monospace" font-weight="500" font-size="22" fill="#2340A8" text-anchor="middle">{NUMERI_SVG}</g>
-</svg>"""
-
+# Nove, come i municipi di Milano
 ATTIVITA = [
     ("uso-abitativo", "Uso abitativo", "Feste e concerti in casa, ogni volta in un quartiere diverso.", [
         ("Com'è", "Musica dal vivo e dischi scelti, una scaletta che arriva da ovunque e gente nuova. Alle 21:59 il volume scende: i vicini sono vicini."),
@@ -386,35 +396,53 @@ ATTIVITA = [
     ("parete-d-ascolto", "Parete d'ascolto", "Progetti di quartiere: artisti di discipline diverse raccontano lo stesso luogo di Milano.", [
         ("Com'è", "Immagini, suoni e parole nati da una via, un cortile, una piazza. Il lavoro torna nel quartiere, con un incontro curato insieme a chi ci abita."),
         ("Come lo raccontiamo", "Con chi ci abita, mai al suo posto. I nomi giusti, niente cartoline del degrado.")]),
+    ("fuori-porta", "Fuori porta", "Quando si spengono i caloriferi usciamo: cortili, terrazzi e cascine.", [
+        ("Com'è", "Una serata al mese all'aperto, con sedie spaiate e lucine. Si comincia quando va giù il sole."),
+        ("Per chi", "Per chi abita intorno e per chi arriva da un altro quartiere.")]),
+    ("fermata-prenotata", "Fermata prenotata", "Un quartiere, o una cosa piccola di Milano, raccontati da chi ci abita.", [
+        ("Com'è", "Una via, un suono, un posto aperto. Il racconto esce sul sito e su Instagram, poi si va a vedere insieme, a piedi."),
+        ("Chi racconta", "Sempre una persona del quartiere, con il suo nome.")]),
+    ("non-residenti", "Non residenti", "Serate a quattro mani: chi è arrivato da fuori lavora con chi a Milano c'era già.", [
+        ("Com'è", "Due persone, due posti di partenza, una stanza. Ognuna porta una musica, un testo o un piatto, e la serata si costruisce lì."),
+        ("Perché", "Milanesi si diventa abitandoci: chi arriva porta sempre qualcosa.")]),
+    ("il-verbale", "Il Verbale", "Il foglio stampato che mette agli atti quello che è successo.", [
+        ("Com'è", "Carta burro, inchiostro blu, una piega. Dentro ci sono le stanze aperte, chi c'era e l'ora del tramonto."),
+        ("Chi ci lavora", "Chi scrive, chi fotografa e chi impagina, a partire dagli appunti di ogni serata.")]),
     ("archivio-delle-stanze", "Archivio delle stanze", "La memoria di ogni produzione.", [
         ("Cosa c'è", "Appunti, fotografie, registrazioni autorizzate e crediti."),
         ("A cosa serve", "A ritrovare chi hai visto, ascoltarne il lavoro e proporgli qualcosa. Ogni serata lascia al suo quartiere una pagina d'archivio.")]),
 ]
+
+# I numeri stanno fuori dall'anello, sulla strada della spia: si accendono quando la spia ci passa sotto
+NUMERI_SVG = "".join(f'<text x="{x}" y="{y}" dominant-baseline="central">{k + 1}</text>'
+                     for k, (x, y) in enumerate(sul_giro(186, k, len(ATTIVITA)) for k in range(len(ATTIVITA))))
+PERCORSO = f"""<svg viewBox="0 0 440 440" focusable="false">
+<circle cx="220" cy="220" r="140" fill="none" stroke="{ROSSO}" stroke-width="31"/>
+<g class="percorso-spia"><circle cx="220" cy="34" r="17" fill="{ARANCIO}"/></g>
+<g class="percorso-numeri" font-family="Geist Mono, monospace" font-weight="500" font-size="22" fill="#2340A8" text-anchor="middle">{NUMERI_SVG}</g>
+</svg>"""
 
 def tappa(n, slug, titolo, attacco, dettagli):
     righe = "".join(f"<div><dt>{dt}</dt><dd>{dd}</dd></div>" for dt, dd in dettagli)
     return (f'<li class="tappa" id="{slug}"><p class="tappa-numero" aria-hidden="true">{n}</p>'
             f'<h2>{titolo}</h2><p class="tappa-attacco">{attacco}</p><dl class="tappa-dettagli">{righe}</dl></li>')
 
-# Tra una tappa e l'altra passa una fascia lieve, ogni volta nel verso opposto (la prima, sopra l'elenco, va dritta)
-TAPPE_HTML = "\n".join(
-    (f'<li class="fascia-tappa" aria-hidden="true">{fascia(inversa=n % 2 == 0, lieve=True)}</li>\n' if n > 1 else "") + tappa(n, *voce)
-    for n, voce in enumerate(ATTIVITA, 1))
+TAPPE_HTML = "\n".join(tappa(n, *voce) for n, voce in enumerate(ATTIVITA, 1))
 
 COSA_FACCIAMO = testa(
     "Cosa facciamo: feste, spettacoli e laboratori · Föraloop",
-    "Feste e concerti in casa, spettacoli da camera, laboratori, progetti di quartiere e un archivio: i cinque modi in cui Föraloop apre una porta a Milano.",
+    "Feste e concerti in casa, spettacoli da camera, laboratori, serate all'aperto, racconti di quartiere: i nove modi in cui Föraloop apre una porta a Milano.",
     "/cosa-facciamo/", r="../", attiva="cosa-facciamo", interna=True) + f"""
 <section class="testa-pagina">
 <div class="contenitore">
 <h1 class="testa-titolo">Cosa facciamo</h1>
-<p class="testa-attacco">Cinque modi di aprire una porta, che si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
+<p class="testa-attacco">Nove modi di aprire una porta, quanti sono i municipi di Milano. Si passano le persone: chi viene a una festa può finire in un laboratorio, chi passa da un laboratorio può firmare la prossima produzione.</p>
 </div>
 </section>
 
-{fascia(lieve=True)}
+{fascia()}
 
-<section class="percorso" data-percorso aria-label="Le cinque attività">
+<section class="percorso" data-percorso aria-label="Le nove attività">
 <div class="contenitore percorso-griglia">
 <div class="percorso-giro" aria-hidden="true">
 {PERCORSO}
@@ -426,7 +454,7 @@ COSA_FACCIAMO = testa(
 </div>
 </section>
 
-{fascia(inversa=True, lieve=True)}
+{fascia(inversa=True)}
 
 <nav class="prossima" aria-label="Pagina successiva">
 <a class="contenitore prossima-link" href="../entra-nel-giro/"><span class="prossima-etichetta">Prossima fermata</span><span class="prossima-nome">Entra nel giro</span></a>
@@ -501,12 +529,6 @@ ENTRA = testa(
 <a class="bottone bottone-vuoto" href="mailto:{EMAIL}?subject=Apro%20casa">Proponi casa tua</a>
 </div>
 </div>
-</section>"""),
-("", f"""<section class="chiusura foglio foglio--breve" aria-label="Cosa facciamo">
-<div class="contenitore">
-<p>Cinque modi di aprire una porta.</p>
-<a class="bottone" href="../cosa-facciamo/">Cosa facciamo</a>
-</div>
 </section>""")) + "\n" + piede("../")
 
 # ── Ordine del giorno: la pagina blu dove confluiscono tutte le iscrizioni ──
@@ -523,10 +545,10 @@ ORDINE_PAGINA = testa(
 <p>Una mail al mese con la prossima serata, una fermata e un disco milanese, più l'invito quando c'è una serata. Ti cancelli con un clic.</p>
 <p class="nota">Come trattiamo i dati: <a href="../privacy/">privacy</a>.</p>
 </div>
-<form class="modulo" action="{BREVO_AZIONE}" method="post">
-<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="EMAIL" type="email" autocomplete="email" required></div>
-<label class="consenso"><input type="checkbox" required><span>Voglio ricevere l'Ordine del giorno e gli inviti di Föraloop. Mi cancello quando voglio.</span></label>
-<input class="trappola" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+<form class="modulo" data-modulo action="{BREVO_AZIONE}" method="post">
+<div class="campo"><label for="odg-email">Email</label><input id="odg-email" name="EMAIL" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="odg-errore-email" required><p class="errore" id="odg-errore-email" role="alert"></p></div>
+<div><label class="consenso"><input id="odg-consenso" type="checkbox" aria-describedby="odg-errore-consenso" required><span>Voglio ricevere l'Ordine del giorno e gli inviti di Föraloop. Mi cancello quando voglio.</span></label><p class="errore" id="odg-errore-consenso" role="alert"></p></div>
+<input type="hidden" name="email_address_check" value="">
 <input type="hidden" name="locale" value="it">
 <input type="hidden" name="html_type" value="simple">
 <button class="bottone" type="submit">Iscriviti</button>
@@ -578,19 +600,13 @@ SEI_DENTRO = testa(
 # ── Citofono: il link in bio ──
 CITOFONO = testa(
     "Citofono · Föraloop",
-    "I link di Föraloop: l'Ordine del giorno, chi siamo, cosa facciamo, come entrare nel giro e Instagram.",
-    "/citofono/", r="../", indicizza=False) + f"""
+    "Suona a Föraloop: l'Ordine del giorno, nove modi di aprire una porta, come entrare nel giro e Instagram.",
+    "/citofono/", r="../", indicizza=False, attiva="citofono") + f"""
 <section class="pagina">
 <div class="contenitore articolo">
 <h1 class="sali">Sì, sali.</h1>
 <p class="citofono-serata"><span class="spia-viva" aria-hidden="true"></span><span>Feste, concerti e piccole produzioni nelle case di Milano.</span></p>
-<ul class="citofono-lista">
-<li><a class="primo" href="../ordine-del-giorno/">Iscriviti all'Ordine del giorno</a></li>
-<li><a href="../chi-siamo/">Chi siamo</a></li>
-<li><a href="../cosa-facciamo/">Cosa facciamo</a></li>
-<li><a href="../entra-nel-giro/">Entra nel giro</a></li>
-<li><a href="{INSTAGRAM}">Instagram</a></li>
-</ul>
+{citofono_lista("../")}
 </div>
 </section>
 """ + piede("../")
