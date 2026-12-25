@@ -25,43 +25,6 @@
     matchMedia('(min-width: 881px)').addEventListener('change', () => imposta(false));
   }
 
-  // ── La spia conta i giorni alla prossima serata ──
-  d.querySelectorAll('[data-serata]').forEach((blocco) => {
-    const inizio = new Date(blocco.dataset.serata).getTime();
-    const fine = inizio + 6 * 3600e3;
-    const giorni = blocco.querySelector('[data-giorni]');
-    const etichetta = blocco.querySelector('[data-giorni-etichetta]');
-    const conto = blocco.querySelector('[data-conto]');
-    if (blocco.dataset.giorno === oggi) radice.classList.add('oggi');
-    const aggiorna = () => {
-      const ora = Date.now();
-      const resta = inizio - ora;
-      if (resta > 0) {
-        const g = Math.floor(resta / 864e5);
-        const h = Math.floor(resta / 36e5) % 24;
-        const m = Math.floor(resta / 6e4) % 60;
-        const s = Math.floor(resta / 1e3) % 60;
-        if (giorni) giorni.textContent = g;
-        if (etichetta) etichetta.textContent = g === 1 ? 'giorno' : 'giorni';
-        const parola = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
-        if (conto) conto.textContent = `Mancano ${parola(g, 'giorno', 'giorni')}, ${parola(h, 'ora', 'ore')}, ${parola(m, 'minuto', 'minuti')} e ${parola(s, 'secondo', 'secondi')}.`;
-      } else if (ora < fine) {
-        if (giorni) giorni.textContent = 'ora';
-        if (etichetta) etichetta.textContent = 'si sale';
-        if (conto) conto.textContent = 'È stasera: la porta è aperta.';
-      } else {
-        if (giorni) giorni.textContent = '✓';
-        if (etichetta) etichetta.textContent = 'fatta';
-        if (conto) conto.textContent = 'Questa serata è passata: la prossima arriva con l\u2019Ordine del giorno.';
-        return false;
-      }
-      return true;
-    };
-    if (aggiorna()) {
-      const timer = setInterval(() => { if (!aggiorna()) clearInterval(timer); }, 1000);
-    }
-  });
-
   // ── L'ora del tramonto a Milano (formule solari della NOAA) ──
   const tramonto = (giorno) => {
     const lat = 45.46, lon = 9.19, r = Math.PI / 180;
@@ -137,6 +100,9 @@
         const i = centri.findIndex((c, k) => k < ultima && fuoco >= c && fuoco < centri[k + 1]);
         pos = i + (fuoco - centri[i]) / (centri[i + 1] - centri[i]);
       }
+      // la spia resta sul numero finché leggi la sua tappa, poi corre alla fermata dopo
+      const intera = Math.floor(pos), resto = pos - intera;
+      pos = intera + Math.min(Math.max((resto - 0.3) / 0.4, 0), 1);
       if (fermo) pos = Math.round(pos);
       spia.style.transform = `rotate(${(pos * passo).toFixed(2)}deg)`;
       const ora = Math.round(pos);
@@ -159,18 +125,55 @@
       const testata = parseFloat(getComputedStyle(radice).getPropertyValue('--testata')) || 60;
       const vista = innerHeight;
       let stanno = true;
-      fogli.forEach((f) => {
+      fogli.forEach((f, i) => {
         const alto = f.offsetHeight;
         f.style.setProperty('--cima', `${Math.min(testata, vista - alto)}px`);
-        if (alto > vista - testata + 2) stanno = false;
+        // un foglio più alto dello schermo scorre normalmente: niente testi o pulsanti coperti mentre leggi
+        const lungo = alto > vista - testata + 2;
+        f.classList.toggle('foglio--lungo', lungo || i === fogli.length - 1); // e il piè di pagina non copre l'ultimo
+        if (lungo) stanno = false;
       });
       if (piede) radice.style.setProperty('--piede-alto', `${piede.offsetHeight}px`);
-      radice.classList.toggle('a-scatti', stanno && !fermo);
+      radice.classList.toggle('a-scatti', stanno && !fermo && matchMedia('(min-width: 881px)').matches && !matchMedia('(pointer: coarse)').matches);
     };
     sistema();
-    addEventListener('resize', sistema);
+    // sul telefono la barra del browser che va e viene cambia l'altezza a ogni scorrimento: lì conta solo la larghezza
+    let larga = innerWidth;
+    const tocco = matchMedia('(pointer: coarse)').matches;
+    addEventListener('resize', () => { if (tocco && innerWidth === larga) return; larga = innerWidth; sistema(); });
     if (d.fonts) d.fonts.ready.then(sistema);
   }
 
-  // L'iscrizione all'Ordine del giorno va direttamente a Brevo: il modulo non ha bisogno di script.
+  // ── Iscrizione all'Ordine del giorno: il modulo va a Brevo; se manca qualcosa lo diciamo sotto al campo ──
+  d.querySelectorAll('form[data-modulo]').forEach((modulo) => {
+    const email = modulo.querySelector('[type="email"]');
+    const consenso = modulo.querySelector('[type="checkbox"]');
+    const bottone = modulo.querySelector('[type="submit"]');
+    const testo = bottone.textContent;
+    let inviato = false;
+    modulo.noValidate = true;
+    const segna = (campo, messaggio) => {
+      d.getElementById(campo.getAttribute('aria-describedby')).textContent = messaggio;
+      if (messaggio) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
+      return !messaggio;
+    };
+    const vediEmail = () => segna(email, email.validity.valueMissing ? 'Scrivi la tua email.' : email.checkValidity() ? '' : 'Controlla l\u2019email: manca qualcosa.');
+    const vediConsenso = () => segna(consenso, consenso.checked ? '' : 'Spunta la casella per iscriverti.');
+    email.addEventListener('input', () => { if (email.hasAttribute('aria-invalid')) vediEmail(); });
+    consenso.addEventListener('change', vediConsenso);
+    modulo.addEventListener('submit', (e) => {
+      email.value = email.value.trim();
+      const ok = [vediEmail(), vediConsenso()];
+      if (inviato || ok.includes(false)) {
+        e.preventDefault();
+        if (!ok[0]) email.focus(); else if (!ok[1]) consenso.focus();
+        return;
+      }
+      inviato = true;
+      bottone.setAttribute('aria-disabled', 'true');
+      bottone.textContent = 'Un attimo';
+    });
+    // se torni indietro dalla pagina di conferma, il pulsante è di nuovo pronto
+    addEventListener('pageshow', () => { inviato = false; bottone.removeAttribute('aria-disabled'); bottone.textContent = testo; });
+  });
 })();

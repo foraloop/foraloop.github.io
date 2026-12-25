@@ -14,8 +14,8 @@
   --rosso:#A75154;
   --blu:#2340A8;
   --arancio:#FF6C2F;
-  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
-  --serif:"Source Serif 4",Georgia,serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono","Droid Sans Mono",monospace;
+  --serif:"Source Serif 4",Georgia,"Noto Serif",serif;
   --largo:1240px;
   --margine:clamp(20px,4.5vw,56px);
   --testata:60px;
@@ -24,7 +24,9 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--burro);color:var(--blu);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--testata) + 16px)}
-body{margin:0;font:400 17px/1.62 var(--serif);text-rendering:optimizeLegibility}
+/* se una pagina è corta, il piè di pagina resta comunque in fondo allo schermo */
+main{flex:1 0 auto;min-width:0}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;font:400 17px/1.62 var(--serif);text-rendering:optimizeLegibility}
 img,svg{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
@@ -58,7 +60,7 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
 /* La tendina con le sezioni di ogni pagina: si apre passando sopra la voce, o con il tasto Tab */
 .menu-voce{position:relative;align-self:stretch;display:flex;align-items:center}
 .tendina{position:absolute;top:100%;left:-18px;z-index:40;min-width:15rem;margin:0;padding:8px 0;list-style:none;background:var(--burro);border:2px solid var(--blu);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s}
-.menu-voce:hover .tendina,.menu-voce:focus-within .tendina{opacity:1;visibility:visible;transform:none}
+@media (min-width:881px){.menu-voce:hover .tendina,.menu-voce:focus-within .tendina{opacity:1;visibility:visible;transform:none}}
 .menu .tendina a{display:block;padding:9px 18px;border:0;font:400 13px/1.3 var(--mono);white-space:nowrap}
 .menu .tendina a:hover{background:var(--blu);color:var(--burro)}
 .menu-apri{display:none;min-height:34px;padding:6px 12px;border:2px solid var(--blu);background:transparent;color:var(--blu);font:500 13px/1 var(--mono);cursor:pointer}
@@ -73,9 +75,13 @@ h1,h2,h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:-.015em
   .menu a[aria-current="page"]{color:var(--rosso)}
   .menu-voce{display:block;border-bottom:2px solid var(--blu);padding-bottom:8px}
   .menu .menu-pagina{display:block;padding:18px 0 8px;border-bottom:0}
-  .tendina{position:static;min-width:0;padding:0;border:0;background:transparent;opacity:1;visibility:visible;transform:none}
+  /* le sezioni seguono il menu: se è chiuso non devono restare lì, invisibili, a prendersi i tocchi */
+  .tendina{position:static;min-width:0;padding:0;border:0;background:transparent;opacity:1;visibility:inherit;transform:none;transition:none}
+  .menu:not(.is-aperto){pointer-events:none}
   .menu .tendina a{padding:7px 0 7px 18px;font-size:16px}
   body.menu-aperto{overflow:hidden}
+  .testata .bottone-piccolo,.menu-apri{min-height:40px}
+  .testata-riga{gap:12px}
 }
 
 /* ── Apertura: solo il marchio e come si dice; la fascia chiude la prima schermata ── */
@@ -125,12 +131,7 @@ input::placeholder{color:var(--blu);opacity:.55}
 .fascia li{display:flex;align-items:center;font:500 clamp(16px,1.7vw,21px)/1 var(--mono);letter-spacing:-.02em;white-space:nowrap}
 .fascia li::after{content:"";width:.42em;height:.42em;margin-inline:.8em;border:.11em solid var(--burro);border-radius:50%}
 .fascia--inversa .fascia-binario{transform:translate3d(var(--sposta,-28%),0,0)}
-/* Le fasce lievi dividono le sezioni delle pagine interne: fondo burro, quartieri in rosso, due filetti */
-.fascia--lieve{background:var(--burro);color:var(--rosso);border-block:1px solid var(--rosso);padding-block:6px}
-.fascia--lieve li{font:500 13px/1.2 var(--mono);letter-spacing:0}
-.fascia--lieve li::after{border-width:1.5px;border-color:var(--rosso)}
 .fogli>.fascia{position:relative}
-.percorso-tappe>.fascia-tappa{list-style:none}
 
 /* Chi siamo, in home */
 .dichiarazione{font:500 clamp(30px,3.6vw,46px)/1.1 var(--mono);letter-spacing:-.03em;color:var(--rosso);max-width:13ch;margin:0}
@@ -154,8 +155,12 @@ input::placeholder{color:var(--blu);opacity:.55}
 .consenso input::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--arancio);transform:scale(0);transition:transform .15s}
 .consenso input:checked::before{transform:scale(1)}
 .consenso input:focus-visible{outline:3px solid var(--arancio);outline-offset:2px}
-/* Il campo che solo i robot compilano: Brevo scarta l'iscrizione se è pieno */
-.trappola{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Cosa manca, scritto sotto al campo: su telefono l'avviso del browser spesso non si vede */
+.errore{margin:8px 0 0;font:500 14px/1.4 var(--mono)}
+.errore:empty{display:none}
+.errore::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.6em;border-radius:50%;background:var(--arancio)}
+.modulo [aria-invalid="true"]{outline:2px solid var(--arancio);outline-offset:2px}
+.modulo .bottone[aria-disabled="true"]{opacity:.7}
 .arrivo{min-height:calc(100svh - var(--testata) - 220px);display:flex;align-items:center}
 .arrivo>.contenitore{width:100%}
 .arrivo-testo>p{max-width:40rem}
@@ -167,7 +172,6 @@ html:has(body.pagina-blu){background:var(--blu)}
 .testa-pagina{padding-block:clamp(48px,8vw,120px) clamp(40px,6vw,88px)}
 .testa-titolo{font-size:clamp(48px,8vw,112px);line-height:.98;letter-spacing:-.045em;color:var(--rosso);margin-bottom:clamp(24px,3vw,40px)}
 .testa-attacco{font-size:clamp(20px,2vw,26px);line-height:1.45;max-width:40rem;margin:0}
-.testa-pagina .due-colonne{align-items:end}
 .chiusura{padding-block:clamp(48px,6vw,88px)}
 .chiusura .contenitore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
 .chiusura p{margin:0;font:500 clamp(24px,2.8vw,34px)/1.2 var(--mono);letter-spacing:-.02em;max-width:26ch}
@@ -179,10 +183,9 @@ html:has(body.pagina-blu){background:var(--blu)}
 .cerchie,.verbi{margin:28px 0 0}
 .cerchie div{display:grid;grid-template-columns:11rem 1fr;gap:6px 20px;padding:16px 0;border-top:2px solid var(--blu)}
 .verbi{margin-top:0}
-.verbi div{display:grid;grid-template-columns:7rem minmax(0,1fr) minmax(0,1fr);gap:6px 28px;padding:20px 0;border-top:2px solid var(--blu)}
+.verbi div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:6px 28px;padding:20px 0;border-top:2px solid var(--blu)}
 .cerchie dt,.verbi dt{font:500 17px/1.5 var(--mono)}
 .cerchie dd,.verbi dd{margin:0}
-.verbi .come b{font:500 14px/1.6 var(--mono);margin-right:4px}
 .dopo-elenco{margin-top:24px}
 @media (max-width:700px){.cerchie div,.verbi div{grid-template-columns:1fr}}
 
@@ -194,7 +197,7 @@ html:has(body.pagina-blu){background:var(--blu)}
 @media (prefers-reduced-motion:no-preference){.percorso-spia{transition:transform .35s cubic-bezier(.3,.7,.3,1)}}
 .percorso-nome{margin:0;min-height:1.3em;font:500 18px/1.3 var(--mono);text-align:center}
 .percorso-tappe{list-style:none;margin:0;padding:0}
-.tappa{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,80px)}
+.tappa{min-height:62vh;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,80px)}
 .tappa-numero{width:2.75rem;height:2.75rem;margin:0 0 20px;border-radius:50%;border:2px solid var(--blu);display:flex;align-items:center;justify-content:center;font:500 17px/1 var(--mono);transition:background-color .2s,color .2s}
 .tappa.is-attiva .tappa-numero{background:var(--blu);color:var(--burro)}
 .tappa h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;color:var(--rosso);margin-bottom:14px}
@@ -211,7 +214,7 @@ html:has(body.pagina-blu){background:var(--blu)}
   .percorso-numeri{font-size:52px}
   .percorso-spia circle{transform-box:fill-box;transform-origin:center;transform:scale(1.6)}
   .percorso-nome{text-align:left;font-size:19px}
-  .tappa{min-height:64vh;scroll-margin-top:136px}
+  .tappa{min-height:56svh;scroll-margin-top:136px}
   .tappa-dettagli div{grid-template-columns:1fr;gap:2px}
 }
 
@@ -255,6 +258,9 @@ html:has(body.pagina-blu){background:var(--blu)}
   .piede-griglia>div:nth-child(2){grid-column:1/-1}
   .piede-segno{display:none}
   .piede-logo{width:108px}
+  /* sul telefono i link in fondo si toccano con il dito */
+  .piede li a{display:inline-block;padding-block:9px}
+  .piede ul{line-height:1.4}
 }
 
 /* ── Pagine interne: caratteri un po' più piccoli che in home ── */
@@ -284,8 +290,6 @@ html:has(body.pagina-blu){background:var(--blu)}
   .tramonti .ora{grid-column:2;grid-row:1 / span 2;align-self:center}
 }
 
-/* Entra nel giro: la chiusura in due */
-
 /* Prossima fermata: il collegamento alla pagina successiva */
 .prossima-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:clamp(32px,5vw,60px);text-decoration:none}
 .prossima-etichetta{flex-basis:100%;font:500 14px/1.2 var(--mono)}
@@ -298,6 +302,7 @@ html:has(body.pagina-blu){background:var(--blu)}
 .fogli{position:relative}
 .ancora{display:block;height:0}
 .foglio{position:sticky;top:var(--cima,var(--testata));min-height:calc(100svh - var(--testata));display:flex;flex-direction:column;justify-content:center;background:var(--burro);padding-block:clamp(28px,5vh,64px)}
+.foglio--lungo{position:relative;top:auto}
 .foglio--breve{min-height:0}
 /* nei fogli il contenitore resta largo anche quando il testo è corto */
 .foglio>.contenitore{width:100%}
@@ -351,6 +356,7 @@ body:has(main>.sezione-blu:last-child) .piede-griglia{border-top:2px solid var(-
 .citofono-lista a:hover{background:var(--blu);color:var(--burro)}
 .citofono-lista .primo{background:var(--blu);color:var(--burro)}
 .citofono-lista .primo:hover{background:var(--burro);color:var(--blu)}
+.due-colonne>.citofono-lista{margin:0}
 .citofono-serata{display:flex;align-items:center;gap:10px;font:500 15px/1.5 var(--mono)}
 .sali{font:500 clamp(40px,8vw,64px)/1 var(--mono);color:var(--rosso);letter-spacing:-.03em;margin:0 0 8px}
 
@@ -358,3 +364,5 @@ body:has(main>.sezione-blu:last-child) .piede-griglia{border-top:2px solid var(-
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important}
 }
+
+@media (max-width:359px){.testata-logo{width:100px}.testata-riga{gap:8px}.testata .bottone-piccolo,.menu-apri{padding-inline:9px}}
