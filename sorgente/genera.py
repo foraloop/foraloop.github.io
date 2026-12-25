@@ -7,7 +7,7 @@ import json, math, pathlib, sys
 SITO = pathlib.Path(sys.argv[1])
 PARTI = json.loads(pathlib.Path(sys.argv[2]).read_text())
 BASE = "https://foraloop.it"
-BOZZA = True            # finché è True le pagine non vengono indicizzate
+BOZZA = False           # con True tutte le pagine restano fuori dai motori di ricerca
 ROSSO, ARANCIO = "#A75154", "#FF6C2F"
 BURRO = "#F4E8C1"
 EMAIL = "citofono@foraloop.it"
